@@ -747,6 +747,17 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .rfx{background:var(--panel,#fff);padding:9px 10px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-weight:400;min-height:38px}
 .rfv{display:grid;gap:10px;margin:4px 0 8px}
 #psheet .ps-fm{text-align:center;letter-spacing:.4em;font-size:18pt;margin:0 0 10px}#psheet .rfx{background:#fff;font-size:10.5pt;min-height:22mm}#psheet .rfp .rfx{min-height:0}#psheet .rfr>span,#psheet .rfp>span:first-child{background:#b4c7e7!important}
+/* 메이트 · 연간 최우수: 휴대폰 한 화면에 최우수 카드 + 순위 4위까지 (최우수 카드는 가로형으로 압축) */
+@media (max-width:1023px){
+.rky{gap:8px!important}.rky .mnav{margin:0!important}.rky .rkyh{font-size:11.5px;line-height:1.4}
+.rky .bestc{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;text-align:left;padding:10px 14px 12px!important;margin-top:4px;border-radius:20px!important}
+.rky .bestc .bt{grid-column:1/-1;margin:0 0 6px;font-size:12.5px;text-align:center}
+.rky .bestc .av.big{grid-row:2/span 3;width:72px;height:72px;margin:0;font-size:28px}.rky .bestc .av.big .ab{transform:scale(.62);transform-origin:bottom right}
+.rky .bestc .bn{font-size:18px}.rky .bestc .mc2{margin:0;font-size:13px}
+.rky .rkyt{margin:8px 0 0;font-size:16px}
+.rky .rk{padding:8px 12px!important;border-radius:14px!important;gap:8px}.rky .rk .md{font-size:18px}.rky .rkm b{font-size:15px}.rky .rkm small{font-size:11.5px}.rky .rks{font-size:12px}
+.rky .rkl{display:grid;gap:6px}
+}
 /* 이달의 책 지난 목록: 저자 없이 제목 한 줄 */
 .ft-rt{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}.ft-ra{max-width:none;font-size:16px;font-weight:700}
 /* 휴대폰: 이달의 책 + 지난 도서(1~2월까지)가 한 화면에 들어오게 촘촘히 */
@@ -1000,10 +1011,10 @@ function rankY(){
   if(MT===null){setTimeout(loadMates,0);return `<div class="form">${segBar()}<div class="sk sk-line"></div><div class="sk sk-box"></div><div class="sk-grid"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>`}
   if(MT.length){const P=mtPeriods(),ys=[...new Set(P.map(p=>+p.slice(0,4)))],y=Math.min(Math.max(ry,ys[0]),ys[ys.length-1]),Y=mtYear(y),b=Y.best&&Y.st[Y.best];
     const bc=b?`<div class="bestc"><div class="bt">🏆 ${y}년 최우수 메이트${Y.done||BEST_PICK[y]?"":" · 집계 중"}</div><div class="av big avc">${mAv(Y.best,b.r)}<span class="ab">🏆</span></div><b class="bn">${esc(Y.best)} <small class="hint">${esc(b.r||"")}</small>${Y.best===NAME?" (나)":""}</b><div class="mc2">${esc(b.d||"")}</div><div class="mc2">우수 선정 <b>${b.w}회</b> · 독후감 ${b.n}편</div></div>`:'<div class="empty" style="padding:30px 0">아직 집계된 기록이 없어요</div>';
-    const rk=Y.order.slice(0,10).map(([u,o],i)=>`<div class="rk${i?"":" top"}"><span class="md">${["👑","🥈","🥉"][i]||i+1}</span><div class="rkm"><b>${esc(u)}${u===NAME?" (나)":""}</b><small class="hint">${esc(o.d||"")}</small></div><span class="hint rks">우수 ${o.w}회<br>독후감 ${o.n}편</span></div>`).join("");
+    const rk=Y.order.slice(0,10).map(([u,o],i)=>`<div class="rk${i?"":" top"}"><span class="md">${["👑","🥈","🥉"][i]||i+1}</span><div class="rkm"><b>${esc(u)}${u===NAME?" (나)":""}</b><small class="hint">${esc(o.d||"")}</small></div><span class="hint rks">우수 <b>${o.w}회</b> · ${o.n}편</span></div>`).join("");
     const setOf=p=>CN&&CN.find(X=>X.set_id===p.slice(0,4)+"-"+p.slice(5)+String(+p.slice(5)+1).padStart(2,"0"));
     const hist=Y.ps.slice().reverse().map(p=>{const X=setOf(p),st=mtStars(p);return `<div class="mtr"><div class="mtrh"><b>${esc(mtLabel(p).replace(/^\d{4}년 /,""))}</b>${X&&X.book?`<small>${esc(X.book)}</small>`:""}<em>${st.length}명</em></div><div class="mtrn">${st.map(r=>`<span>${MEDAL}${esc(r.n)}</span>`).join("")||'<span class="hint">선정자 없음</span>'}</div></div>`}).join("");
-    return `<div class="form">${segBar()}<div class="mnav"><button class="rnd" onclick="ry=${y}-1;render()" ${y<=ys[0]?"disabled":""} aria-label="이전 해">‹</button><div><div class="hint">연간 최우수 메이트</div><b style="font-size:20px;white-space:nowrap">🏆 ${y}년</b></div><button class="rnd" onclick="ry=${y}+1;render()" ${y>=ys[ys.length-1]?"disabled":""} aria-label="다음 해">›</button></div><span class="hint">한 해 우수 선정(카드뉴스 소개) 횟수 기준 · 같으면 독후감 제출 편수가 많은 순</span><div class="rkg"><div class="rkl">${bc}<h3 style="margin:14px 0 0">연간 순위</h3>${rk}</div><div class="rkr"><h3 class="rkh">${String(y).slice(2)}년 격월 우수 메이트</h3>${hist}</div></div></div>`}
+    return `<div class="form rky">${segBar()}<div class="mnav"><button class="rnd" onclick="ry=${y}-1;render()" ${y<=ys[0]?"disabled":""} aria-label="이전 해">‹</button><div><div class="hint">연간 최우수 메이트</div><b style="font-size:20px;white-space:nowrap">🏆 ${y}년</b></div><button class="rnd" onclick="ry=${y}+1;render()" ${y>=ys[ys.length-1]?"disabled":""} aria-label="다음 해">›</button></div><span class="hint rkyh">우수 선정(카드뉴스 소개) 횟수 순 · 같으면 독후감 편수 순</span><div class="rkg"><div class="rkl">${bc}<h3 class="rkyt">연간 순위</h3>${rk}</div><div class="rkr"><h3 class="rkh">${String(y).slice(2)}년 격월 우수 메이트</h3>${hist}</div></div></div>`}
   const Y=yearInfo(ry),cur=new Date().getFullYear();
   return `<div class="form">${segBar()}<div class="mnav"><button class="rnd" onclick="ry--;render()" aria-label="이전 해">‹</button><div><div class="hint">연간 최우수 메이트</div><b style="font-size:20px;white-space:nowrap">🏆 ${Y.y}년</b></div><button class="rnd" onclick="ry++;render()" ${ry>=cur?"disabled":""} aria-label="다음 해">›</button></div><span class="hint">1년간 독후감 편수 기준 · 같으면 받은 공감 수가 많은 순</span><div class="rkg"><div class="rkl">${bestCard(Y)}<h3 style="margin:14px 0 0">연간 활동 순위</h3>${yearRank(Y)}</div><div class="rkr"><h3 class="rkh">월별 우수 메이트 기록</h3>${monthsList(Y)}</div></div></div>`;
 }
