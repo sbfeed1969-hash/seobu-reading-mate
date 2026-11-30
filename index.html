@@ -921,17 +921,19 @@ const segBar=()=>`<div class="seg"><button class="${rtab==="m"?"on":""}" onclick
 // ===== 우수·최우수 메이트 (2개월 단위) — 독후감 모음 PDF의 참여 명단과 ★(카드뉴스 소개) 기준, 직원 전용 DB(rc_mates)에서 받아 집계 =====
 // 우수 메이트: 그 2개월 동안 카드뉴스로 소개된 우수 독후감 작성자(★)
 // 최우수 메이트: 한 해 동안 우수 선정(★) 횟수가 가장 많은 사람 → 같으면 독후감 제출 편수가 많은 순 (BEST_PICK으로 직접 지정 가능)
-// 우수 메이트 캐릭터: 성별 구분 없이 직급에 맞춰 옷차림만 다르게(임원 정장+넥타이·회색 머리·안경 / 부장 정장+넥타이·안경 / 차·과장 재킷 / 주임·대리 니트) · 머리·피부색은 이름별로 고정
-function mAv(n,p){p=p||"";const t=/부사장|사장|대표|전무|상무|이사|회장/.test(p)?0:/부장|팀장|본부장/.test(p)?1:/차장|과장/.test(p)?2:3;
+// 우수 메이트 캐릭터: 직급에 맞춰 옷차림(임원 정장+넥타이·회색 머리 / 부장 정장+넥타이 / 차·과장 재킷 / 주임·대리 니트) · 성별(f)·안경(g)은 직원 전용 DB(rc_mate_look)에서 · 머리·피부색은 이름별로 고정
+function mAv(n,p,x){p=p||"";const L=x||(MT||[]).find(r=>r.n===n)||{},fe=!!L.f,gs=!!L.g;const t=/부사장|사장|대표|전무|상무|이사|회장/.test(p)?0:/부장|팀장|본부장/.test(p)?1:/차장|과장/.test(p)?2:3;
   let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;
   const bg=["#fde7b0","#dfe3fb","#d6ecfb","#d9f3e3"][t],cl=["#1f2a44","#3a4150","#2f6bd8","#1fa37a"][t],tie=["#c2413b","#3b5bdb",0,0][t];
   const skin=["#f6d5b8","#efc6a4","#e9b993"][h%3],hair=t===0?["#8a8f99","#6f747d"][h%2]:["#2b211b","#3a2b22","#4a3628"][h%3];
   const hs=[ "M12.2 18C11.6 10.6 15.8 8.2 20 8.2s8.4 2.4 7.8 9.8c-1.3-3.6-4.6-5-7.8-4.8-3.2-.2-6.5 1.2-7.8 4.8Z",
              "M12.2 18.5C11.4 10.2 16 8 20.4 8.3c4.6.3 7.8 3.2 7.4 9.7-.8-2.6-2.6-4.4-5.4-5.2-2.2 2-6.6 2.8-10.2 5.7Z"][h%2];
   const neck=`<path d="M17.8 22.5h4.4v4.6h-4.4z" fill="${skin}"/>`,body=`<path d="M5.5 41c0-8.6 6.2-13.6 14.5-13.6S34.5 32.4 34.5 41Z" fill="${cl}"/>`;
-  const top=t<2?`<path d="M16.4 27.6 20 33.6l3.6-6Z" fill="#fff"/><path d="M19.2 28.8h1.6l.6 4.6-1.4 1.6-1.4-1.6Z" fill="${tie}"/>`:t===2?`<path d="M16.4 27.6 20 32.6l3.6-5Z" fill="#fff"/><path d="M16.4 27.6 18.6 34M23.6 27.6 21.4 34" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`:`<path d="M16 27.8q4 3.6 8 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`;
-  const gl=t<2?`<g fill="none" stroke="#2b2b2b" stroke-width=".8"><circle cx="17.2" cy="17.9" r="2.1"/><circle cx="22.8" cy="17.9" r="2.1"/><path d="M19.3 17.8h1.4"/></g>`:"";
-  return `<svg class="mav" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/>${body}${neck}${top}<circle cx="20" cy="17" r="7.6" fill="${skin}"/><path d="${hs}" fill="${hair}"/><circle cx="17.2" cy="17.9" r=".95" fill="#2b2b2b"/><circle cx="22.8" cy="17.9" r=".95" fill="#2b2b2b"/><circle cx="15.6" cy="20.4" r="1.2" fill="#f4a3a3" opacity=".55"/><circle cx="24.4" cy="20.4" r="1.2" fill="#f4a3a3" opacity=".55"/><path d="M18 20.9q2 1.7 4 0" fill="none" stroke="#7a3b2e" stroke-width=".9" stroke-linecap="round"/>${gl}</svg>`}
+  const back=fe?`<path d="M11.3 18.2c-.7-7 3.6-10.6 8.7-10.6s9.4 3.6 8.7 10.6l.7 8c-1.5 1-3.2 1.3-4.8 1.1v-7.6h-9.2v7.6c-1.6.2-3.3-.1-4.8-1.1Z" fill="${hair}"/>`:"";
+  const bang=fe?"M12.3 17.6c.1-5.8 3.6-8.6 7.7-8.6s7.7 2.8 7.5 8.6c-1.8-2.4-3.9-3.5-6.4-3.6-1.9 1.6-5.2 2.8-8.8 3.6Z":hs;
+  const top=t<2&&!fe?`<path d="M16.4 27.6 20 33.6l3.6-6Z" fill="#fff"/><path d="M19.2 28.8h1.6l.6 4.6-1.4 1.6-1.4-1.6Z" fill="${tie}"/>`:t<=2?`<path d="M16.4 27.6 20 32.6l3.6-5Z" fill="#fff"/><path d="M16.4 27.6 18.6 34M23.6 27.6 21.4 34" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`:`<path d="M16 27.8q4 3.6 8 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`;
+  const gl=gs?`<g fill="none" stroke="#2b2b2b" stroke-width=".8"><circle cx="17.2" cy="17.9" r="2.1"/><circle cx="22.8" cy="17.9" r="2.1"/><path d="M19.3 17.8h1.4"/></g>`:"";
+  return `<svg class="mav" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/>${back}${body}${neck}${top}<circle cx="20" cy="17" r="7.6" fill="${skin}"/><path d="${bang}" fill="${hair}"/><circle cx="17.2" cy="17.9" r=".95" fill="#2b2b2b"/><circle cx="22.8" cy="17.9" r=".95" fill="#2b2b2b"/><circle cx="15.6" cy="20.4" r="1.2" fill="#f4a3a3" opacity=".55"/><circle cx="24.4" cy="20.4" r="1.2" fill="#f4a3a3" opacity=".55"/><path d="M18 20.9q2 1.7 4 0" fill="none" stroke="#7a3b2e" stroke-width=".9" stroke-linecap="round"/>${gl}</svg>`}
 let MT=null,rp=0;
 let MTP=null;
 function loadMates(){if(MT!==null||!NAME)return Promise.resolve();if(MTP)return MTP;MTP=(async()=>{let r=[];try{const j=await api("/api/mates");r=Array.isArray(j)?j:[]}catch(e){}MT=r;MTP=null;if(view==="rank"){const el=document.getElementById("rkx");if(el)el.innerHTML=rtab==="y"?rankY():rankM()}})();return MTP}
