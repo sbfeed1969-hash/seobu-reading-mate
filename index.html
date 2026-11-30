@@ -486,7 +486,11 @@ body.nolog header+div{display:none}
 .mtr{padding:12px 14px 13px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-top:10px}.mtrh{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;min-width:0}.mtrh b{flex:0 0 auto;font-size:15.5px;font-weight:900;color:#2c6e49;white-space:nowrap}.mtrh small{flex:1;min-width:0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtrh em{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--mb);color:var(--sub)}.mtrn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mtrn span{display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:10px;background:var(--mb);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}.mtrn .mdl{width:15px;height:15px;flex:0 0 auto}
 .pdv .pdb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:pan-x pan-y pinch-zoom}.pdp{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:100%;flex:0 0 auto}.pdp canvas{display:block;max-width:100%}.pdm{margin:40px 16px;text-align:center;opacity:.8}
 @media (min-width:1024px){.cnv.zoom .cnvp img{width:1080px}}
-.cnvf{text-align:center;font-size:12px;opacity:.6;padding:8px 0 max(10px,env(safe-area-inset-bottom))}
+/* 카드뉴스·PDF 보기 하단: 엄지로 바로 닫기(가운데 큰 버튼) + 이전/다음 */
+.cnvf{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;padding:6px 16px max(12px,env(safe-area-inset-bottom))}
+.cnvf small{flex-basis:100%;text-align:center;font-size:11.5px;opacity:.55}
+.cnvc{height:50px;min-width:150px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:#111827;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}.cnvc:active{transform:scale(.97)}
+.cnvb{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;font-weight:700;cursor:pointer}.cnvb:disabled{opacity:.25;cursor:default}
 /* 실시간 베스트 도서 */
 .bestw{margin:30px 0 8px}.bestw .sith{padding:0 18px 10px!important}
 .bym{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#f28c4a,#e85d75);padding:3px 10px;border-radius:999px;margin-left:4px}
@@ -1317,13 +1321,15 @@ function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCar
   const list=`<div class="cnl"><div class="cnlh"><b>📚 우수 독후감 모아보기</b><span class="hint">2개월마다 · 카드뉴스와 독후감 모음(PDF)</span></div><ul>${CN.map((X,i)=>{const pm=(X.period||"").replace(/^\d{4}년\s*/,"");return `<li${i===0?' class="now"':""}><div class="cnli"><span class="cnlp">${esc(pm||X.set_id)}${i===0?'<em>NEW</em>':""}</span><b>${esc(X.book||X.set_title)}</b><small>카드뉴스 ${X.cards.length}장</small></div><div class="cnlb"><button onclick="cnOpen(${i},0)" aria-label="${esc(X.book||"")} 카드뉴스 보기">🖼️ 카드뉴스</button>${X.pdf?`<button onclick="pdfOpen(${i})" aria-label="${esc(X.book||"")} 독후감 모음 PDF 보기">📄 독후감 모음</button>`:""}</div></li>`}).join("")}</ul></div>`;
   return top+list+`</div>`}
 // ===== 독후감 모음 PDF 바로보기 (직원 전용 DB에서 받아 pdf.js로 화면에 그림 · 파일은 공개 저장소에 없음) =====
+// 크게 보기 창: 휴대폰 '뒤로' 버튼으로도 닫히게(열 때 기록 1칸 추가, 닫기 버튼은 그 기록을 되돌림)
+function cnvBack(close){let done=false;history.pushState({cnv:1},"");const pop=()=>{if(done)return;done=true;removeEventListener("popstate",pop);close()};addEventListener("popstate",pop);return()=>{if(done)return;done=true;removeEventListener("popstate",pop);close();if(history.state&&history.state.cnv)history.back()}}
 const PDFB={};let pdfLib=null;
 const pdfJs=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;no(new Error("pdf"))};document.head.appendChild(s)}));
 async function pdfOpen(si){const S=CN&&CN[si];if(!S)return;const m=document.createElement("div");m.className="cnv pdv";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-  m.innerHTML=`<div class="cnvh"><b>📄 ${esc(S.period||"")} · ${esc(S.book||"")} 독후감 모음</b><span class="cnvn">불러오는 중</span><button class="cnvz pdd" aria-label="PDF 저장" hidden>⬇ 저장</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="pdb"><p class="pdm">독후감 모음을 불러오는 중…</p></div><div class="cnvf">위아래로 넘겨 보기 · 두 손가락으로 확대</div>`;
+  m.innerHTML=`<div class="cnvh"><b>📄 ${esc(S.period||"")} · ${esc(S.book||"")} 독후감 모음</b><span class="cnvn">불러오는 중</span><button class="cnvz pdd" aria-label="PDF 저장" hidden>⬇ 저장</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="pdb"><p class="pdm">독후감 모음을 불러오는 중…</p></div><div class="cnvf"><small>위아래로 넘겨 보기 · 두 손가락으로 확대</small><button class="cnvc" aria-label="독후감 모음 닫기">✕ 닫기</button></div>`;
   document.body.appendChild(m);document.body.style.overflow="hidden";
-  const close=()=>{m.remove();document.body.style.overflow="";document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")close()};
-  m.querySelector(".cnvx").onclick=close;document.addEventListener("keydown",kd);
+  const close=()=>{m.remove();document.body.style.overflow="";document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")shut()},shut=cnvBack(close);
+  m.querySelector(".cnvx").onclick=shut;m.querySelector(".cnvc").onclick=shut;document.addEventListener("keydown",kd);
   const box=m.querySelector(".pdb"),n=m.querySelector(".cnvn"),msg=t=>{box.innerHTML=`<p class="pdm">${t}</p>`};
   try{
     if(!PDFB[S.set_id]){const j=await api("/api/pdf",{set:S.set_id});const b64=j&&j.b64;if(!b64)throw new Error("none");const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PDFB[S.set_id]=u}
@@ -1338,13 +1344,15 @@ async function pdfOpen(si){const S=CN&&CN[si];if(!S)return;const m=document.crea
     box.addEventListener("scroll",()=>{const t=box.scrollTop+box.clientHeight/3;let p=1;for(const d of slots){if(d.offsetTop<=t)p=+d.dataset.p;else break}n.textContent=p+" / "+doc.numPages},{passive:true});
   }catch(e){msg("독후감 모음을 열지 못했어요. 잠시 후 다시 시도해 주세요.")}}
 function cnOpen(si,ci){const S=CN[si];if(!S)return;const m=document.createElement("div");m.className="cnv";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-  m.innerHTML=`<div class="cnvh"><b>${esc(S.set_title)}</b><span class="cnvn">${ci+1} / ${S.cards.length}</span><button class="cnvz" aria-label="확대">🔍 확대</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="cnvs">${S.cards.map((c,i)=>`<div class="cnvp">${c.html?`<div class="cnhb cnvh2" data-t="${cnTone(S)[i]}">${c.html}</div>`:`<img src="${c.img}" alt="${esc(c.title)}">`}</div>`).join("")}</div><div class="cnvf">옆으로 넘기기 · 두 손가락으로 확대</div>`;
+  m.innerHTML=`<div class="cnvh"><b>${esc(S.set_title)}</b><span class="cnvn">${ci+1} / ${S.cards.length}</span><button class="cnvz" aria-label="확대">🔍 확대</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="cnvs">${S.cards.map((c,i)=>`<div class="cnvp">${c.html?`<div class="cnhb cnvh2" data-t="${cnTone(S)[i]}">${c.html}</div>`:`<img src="${c.img}" alt="${esc(c.title)}">`}</div>`).join("")}</div><div class="cnvf"><small>옆으로 넘기기 · 두 손가락으로 확대</small><button class="cnvb cnvpv" aria-label="이전 카드">‹</button><button class="cnvc" aria-label="카드뉴스 닫기">✕ 닫기</button><button class="cnvb cnvnx" aria-label="다음 카드">›</button></div>`;
   document.body.appendChild(m);document.body.style.overflow="hidden";const sc=m.querySelector(".cnvs"),n=m.querySelector(".cnvn");
   let cur=ci;const go2=i=>{const p=sc.children[i];if(p)sc.scrollTo({left:p.offsetLeft,behavior:"instant"})};
-  const eq=()=>{if(!m.isConnected)return;cnEq(m);go2(cur)};requestAnimationFrame(()=>{cnEq(m);go2(ci)});setTimeout(eq,80);if(document.fonts)document.fonts.ready.then(eq);
-  sc.addEventListener("scroll",()=>{if(m.classList.contains("zoom"))return;cur=Math.round(sc.scrollLeft/sc.clientWidth);n.textContent=(cur+1)+" / "+S.cards.length},{passive:true});
-  const close=()=>{m.remove();document.body.style.overflow="";document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")close()};
-  m.querySelector(".cnvx").onclick=close;document.addEventListener("keydown",kd);
+  const eq=()=>{if(m.isConnected)cnEq(m)};requestAnimationFrame(()=>{cnEq(m);go2(ci)});setTimeout(()=>{eq();go2(ci)},80);if(document.fonts)document.fonts.ready.then(eq);
+  const pv=m.querySelector(".cnvpv"),nx=m.querySelector(".cnvnx"),nav=()=>{pv.disabled=cur<=0;nx.disabled=cur>=S.cards.length-1};nav();
+  const step=d=>{if(m.classList.contains("zoom"))m.querySelector(".cnvz").click();const i=Math.max(0,Math.min(S.cards.length-1,cur+d));const p=sc.children[i];if(p)sc.scrollTo({left:p.offsetLeft,behavior:"smooth"})};pv.onclick=()=>step(-1);nx.onclick=()=>step(1);
+  sc.addEventListener("scroll",()=>{if(m.classList.contains("zoom"))return;cur=Math.round(sc.scrollLeft/sc.clientWidth);n.textContent=(cur+1)+" / "+S.cards.length;nav()},{passive:true});
+  const close=()=>{m.remove();document.body.style.overflow="";document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")shut()},shut=cnvBack(close);
+  m.querySelector(".cnvx").onclick=shut;m.querySelector(".cnvc").onclick=shut;document.addEventListener("keydown",kd);
   m.querySelector(".cnvz").onclick=e=>{const i=cur;const z=m.classList.toggle("zoom");e.target.textContent=z?"↩ 원래대로":"🔍 확대";const p=sc.children[i];if(z){[...sc.children].forEach((c,j)=>c.hidden=j!==i);sc.scrollLeft=0;p.scrollTop=0;p.scrollLeft=0}else{[...sc.children].forEach(c=>c.hidden=false);go2(i);n.textContent=(i+1)+" / "+S.cards.length}}}
 // ===== 실시간 베스트 도서 (알라딘 월간 베스트 · 서버 함수 /api/best) =====
 const BCATS=[["biz","경영/리더십"],["self","자기계발"],["it","IT/AI"],["hum","인문/교양"],["lit","소설/에세이"]];
