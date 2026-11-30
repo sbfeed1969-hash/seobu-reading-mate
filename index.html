@@ -427,6 +427,9 @@ body.nolog header+div{display:none}
 .cnhb,.cnhb *{font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif!important}
 .cnhb :is(p,div){text-align:justify!important;word-break:break-all!important;overflow-wrap:anywhere}
 .cnhb [style*="text-align: center"],.cnhb [style*="text-align:center"],.cnhb .nc-tags,.cnhb .nc-top,.cnhb .nc-cvp{text-align:center!important}.cnhb .nc-top{text-align:left!important}.cnhb [style*="text-align: right"]{text-align:right!important}
+/* 카드 높이 통일(cnEq) 때 짧은 카드는 상단 머리글 아래 내용을 세로 가운데로 + 우수 독후감마다 바탕색 구분(data-t, '실천' 카드는 같은 색) */
+.cnhb>div:first-child:not(.nc)>:first-child{margin-bottom:auto}.cnhb>div:first-child:not(.nc)>:last-child{margin-bottom:auto}
+.cnhb[data-t="1"]>div:first-child{background:#f4efe4!important}.cnhb[data-t="2"]>div:first-child{background:#e2edf7!important}.cnhb[data-t="3"]>div:first-child{background:#e3f1e3!important}.cnhb[data-t="4"]>div:first-child{background:#f7e5dc!important}.cnhb[data-t="5"]>div:first-child{background:#ebe4f5!important}.cnhb[data-t="6"]>div:first-child{background:#f6edcc!important}.cnhb[data-t="7"]>div:first-child{background:#dceeed!important}.cnhb[data-t="8"]>div:first-child{background:#f5e1ea!important}
 /* ===== 우수 독후감 카드뉴스 새 디자인(.nc) — 카드 HTML은 직원 전용 DB, 모양은 여기서 ===== */
 .nc{position:relative;width:100%;aspect-ratio:4/5;display:flex;flex-direction:column;box-sizing:border-box;font-family:"Noto Sans KR",system-ui,sans-serif;color:#1f2430;word-break:keep-all;line-height:1.5;text-align:left}
 .nc *{box-sizing:border-box}.nc p{margin:0}.nc-cv,.nc-q{overflow:hidden}
@@ -1298,14 +1301,19 @@ const cnFont=()=>{if(document.getElementById("cnfont"))return;const l=document.c
 // 목록 카드: 한 장이 휴대폰 한 화면(헤더·제목·하단 메뉴 제외)에 들어오도록 카드마다 자동 축소
 function fitCards(){const tb=document.querySelector(".tabbar"),hd=document.querySelector("header");const avail=innerHeight-(hd?hd.offsetHeight:56)-(innerWidth<1024&&tb?tb.offsetHeight:0)-120;
   // 짧은 화면에서만 살짝 축소: zoom은 브라우저마다 폭 계산이 달라 우측이 잘리므로 transform(scale) + 카드 높이 보정으로 처리
-  document.querySelectorAll(".cnw .cnc.cnh .cnhb").forEach(b=>{const c=b.parentElement;b.style.zoom="";b.style.transform="";b.style.width="";c.style.height="";const h=b.offsetHeight,z=Math.max(.88,Math.min(1,avail/h));
+  const bs=document.querySelectorAll(".cnw .cnc.cnh .cnhb");bs.forEach(b=>{const c=b.parentElement;b.style.zoom="";b.style.transform="";b.style.width="";c.style.height=""});const w=document.querySelector(".cnw");if(w)cnEq(w);
+  bs.forEach(b=>{const c=b.parentElement;const h=b.offsetHeight,z=Math.max(.88,Math.min(1,avail/h));
     if(z<1){b.style.width=(c.clientWidth/z).toFixed(1)+"px";b.style.transformOrigin="0 0";b.style.transform="scale("+z.toFixed(3)+")";c.style.height=(b.offsetHeight*z).toFixed(1)+"px"}})}
-addEventListener("resize",()=>{if(document.querySelector(".cnw .cnh"))fitCards()});
+addEventListener("resize",()=>{if(document.querySelector(".cnw .cnh"))fitCards();const v=document.querySelector(".cnv:not(.pdv)");if(v)cnEq(v)});
+// 카드뉴스 세트 안 카드 높이 통일: 가장 긴 카드에 맞추고, 짧은 카드는 내용을 세로 가운데로
+function cnEq(root){const rs=[...root.querySelectorAll(".cnhb")].map(b=>b.firstElementChild).filter(Boolean);rs.forEach(r=>{r.style.minHeight=""});let m=0;rs.forEach(r=>{m=Math.max(m,r.offsetHeight)});if(m)rs.forEach(r=>{r.style.minHeight=m+"px"})}
+// 우수 독후감마다 바탕색 번호(표지·마무리 카드는 0): '○○의 실천' 카드는 앞 카드와 같은 색
+const cnTone=S=>S._t||(S._t=(()=>{let g=0;return S.cards.map(c=>{const h=c.html||"";if(!h||h.slice(0,60).includes("nc-cv")||h.slice(0,500).includes("rgb(47, 93, 58)"))return 0;if(h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160).includes("의 실천"))return g||(g=1);return ++g}).map(x=>x?(x-1)%8+1:0)})());
 function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCards,0);setTimeout(fitCards,600)}if(CN===null){setTimeout(loadCards,0);return '<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="hint">불러오는 중…</span></div><div class="sk sk-card"></div></div>'}
   if(!CN.length)return '<div class="cnw"></div>';
   // 최신 카드뉴스 1세트는 넘겨보기, 그 아래에 전체 목록(카드뉴스 보기 · 독후감 모음 PDF 바로보기)
-  const S=CN[0],si=0;
-  const top=`<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="cnav"><button onclick="cnav(this,-1)" aria-label="이전">‹</button><button onclick="cnav(this,1)" aria-label="다음">›</button></span><span class="hint">${esc(S.set_title)} · 카드를 누르면 크게 볼 수 있어요</span></div><div class="sitc">${S.cards.map((c,ci)=>`${c.html?`<div class="cnc cnh" role="button" tabindex="0" onclick="cnOpen(${si},${ci})" aria-label="${esc(c.title)} 크게 보기"><div class="cnhb">${c.html}</div></div>`:`<button class="cnc" onclick="cnOpen(${si},${ci})" aria-label="${esc(c.title)} 크게 보기"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span>${ci+1} / ${S.cards.length}</span></button>`}`).join("")}</div>`;
+  const S=CN[0],si=0,T=cnTone(S);
+  const top=`<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="cnav"><button onclick="cnav(this,-1)" aria-label="이전">‹</button><button onclick="cnav(this,1)" aria-label="다음">›</button></span><span class="hint">${esc(S.set_title)} · 카드를 누르면 크게 볼 수 있어요</span></div><div class="sitc">${S.cards.map((c,ci)=>`${c.html?`<div class="cnc cnh" role="button" tabindex="0" onclick="cnOpen(${si},${ci})" aria-label="${esc(c.title)} 크게 보기"><div class="cnhb" data-t="${T[ci]}">${c.html}</div></div>`:`<button class="cnc" onclick="cnOpen(${si},${ci})" aria-label="${esc(c.title)} 크게 보기"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span>${ci+1} / ${S.cards.length}</span></button>`}`).join("")}</div>`;
   const list=`<div class="cnl"><div class="cnlh"><b>📚 우수 독후감 모아보기</b><span class="hint">2개월마다 · 카드뉴스와 독후감 모음(PDF)</span></div><ul>${CN.map((X,i)=>{const pm=(X.period||"").replace(/^\d{4}년\s*/,"");return `<li${i===0?' class="now"':""}><div class="cnli"><span class="cnlp">${esc(pm||X.set_id)}${i===0?'<em>NEW</em>':""}</span><b>${esc(X.book||X.set_title)}</b><small>카드뉴스 ${X.cards.length}장</small></div><div class="cnlb"><button onclick="cnOpen(${i},0)" aria-label="${esc(X.book||"")} 카드뉴스 보기">🖼️ 카드뉴스</button>${X.pdf?`<button onclick="pdfOpen(${i})" aria-label="${esc(X.book||"")} 독후감 모음 PDF 보기">📄 독후감 모음</button>`:""}</div></li>`}).join("")}</ul></div>`;
   return top+list+`</div>`}
 // ===== 독후감 모음 PDF 바로보기 (직원 전용 DB에서 받아 pdf.js로 화면에 그림 · 파일은 공개 저장소에 없음) =====
@@ -1330,10 +1338,10 @@ async function pdfOpen(si){const S=CN&&CN[si];if(!S)return;const m=document.crea
     box.addEventListener("scroll",()=>{const t=box.scrollTop+box.clientHeight/3;let p=1;for(const d of slots){if(d.offsetTop<=t)p=+d.dataset.p;else break}n.textContent=p+" / "+doc.numPages},{passive:true});
   }catch(e){msg("독후감 모음을 열지 못했어요. 잠시 후 다시 시도해 주세요.")}}
 function cnOpen(si,ci){const S=CN[si];if(!S)return;const m=document.createElement("div");m.className="cnv";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-  m.innerHTML=`<div class="cnvh"><b>${esc(S.set_title)}</b><span class="cnvn">${ci+1} / ${S.cards.length}</span><button class="cnvz" aria-label="확대">🔍 확대</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="cnvs">${S.cards.map(c=>`<div class="cnvp">${c.html?`<div class="cnhb cnvh2">${c.html}</div>`:`<img src="${c.img}" alt="${esc(c.title)}">`}</div>`).join("")}</div><div class="cnvf">옆으로 넘기기 · 두 손가락으로 확대</div>`;
+  m.innerHTML=`<div class="cnvh"><b>${esc(S.set_title)}</b><span class="cnvn">${ci+1} / ${S.cards.length}</span><button class="cnvz" aria-label="확대">🔍 확대</button><button class="cnvx" aria-label="닫기">✕</button></div><div class="cnvs">${S.cards.map((c,i)=>`<div class="cnvp">${c.html?`<div class="cnhb cnvh2" data-t="${cnTone(S)[i]}">${c.html}</div>`:`<img src="${c.img}" alt="${esc(c.title)}">`}</div>`).join("")}</div><div class="cnvf">옆으로 넘기기 · 두 손가락으로 확대</div>`;
   document.body.appendChild(m);document.body.style.overflow="hidden";const sc=m.querySelector(".cnvs"),n=m.querySelector(".cnvn");
   let cur=ci;const go2=i=>{const p=sc.children[i];if(p)sc.scrollTo({left:p.offsetLeft,behavior:"instant"})};
-  requestAnimationFrame(()=>go2(ci));setTimeout(()=>go2(ci),80);
+  const eq=()=>{if(!m.isConnected)return;cnEq(m);go2(cur)};requestAnimationFrame(()=>{cnEq(m);go2(ci)});setTimeout(eq,80);if(document.fonts)document.fonts.ready.then(eq);
   sc.addEventListener("scroll",()=>{if(m.classList.contains("zoom"))return;cur=Math.round(sc.scrollLeft/sc.clientWidth);n.textContent=(cur+1)+" / "+S.cards.length},{passive:true});
   const close=()=>{m.remove();document.body.style.overflow="";document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")close()};
   m.querySelector(".cnvx").onclick=close;document.addEventListener("keydown",kd);
