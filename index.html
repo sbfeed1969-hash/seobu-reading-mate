@@ -707,6 +707,14 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .sbf{scroll-snap-align:end}
 #rkx{min-height:calc(100dvh - 110px)}
 }
+/* 독후감 파일 올리기 */
+.fuz{display:grid!important;gap:3px!important;justify-items:center;text-align:center;padding:14px 12px;border:1.5px dashed #9fb3e8;border-radius:14px;background:rgba(74,108,247,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.fuz:hover,.fuz.on{background:rgba(74,108,247,.12);border-color:#4a6cf7}.fuz b{font-size:14.5px;color:#2b63e8}.fuz small{font-size:12px;font-weight:500;color:var(--sub);line-height:1.45}
+#fu:empty{display:none}
+.fub{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--sub)}
+.fub .fui{font-size:20px}.fub>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.fub b{font-size:13.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fub small{font-size:12px;color:var(--sub)}
+.fub button{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700;color:var(--fg)}
+.fat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.fat button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;font-weight:700;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fat small{font-weight:500;color:var(--sub)}
 /* 도서명 검색 추천 목록 · 선택한 책 카드 */
 .bsw:empty{display:none}
 .bsl{display:grid;max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 10px 26px rgba(20,30,80,.12)}
@@ -819,6 +827,8 @@ window.fetch=async(url,o={})=>{const p=new URL(url,location.href).pathname;if(!p
     if(p==="/api/best")return _fetch(url); // 실시간 베스트(서버 함수, 공개 정보)
     if(p==="/api/cards")return ok(await rpc("rc_cards",{p_code:code})); // 우수 독후감 카드뉴스(직원 전용)
     if(p==="/api/pdf")return ok({b64:await rpc("rc_pdf",{p_code:code,p_set:b.set})}); // 독후감 모음 PDF(직원 전용)
+    if(p==="/api/file"){const s=String(b.b64||""),N=900000,ch=[];for(let k=0;k<s.length;k+=N)ch.push(s.slice(k,k+N));if(!ch.length)ch.push("");const id=await rpc("rc_file_put",{p_code:code,p_uid:me,p_name:b.name,p_mime:b.mime,p_size:b.size,p_b64:ch[0]});for(const c of ch.slice(1))await rpc("rc_file_add",{p_code:code,p_uid:me,p_id:id,p_b64:c});return ok({id})} // 독후감 첨부파일(직원 전용 · 조각으로 나눠 올림)
+    if(p==="/api/fileget")return ok(await rpc("rc_file_get",{p_code:code,p_id:b.id})); // 첨부파일 받기(직원 전용)
     if(p==="/api/mates")return ok(await rpc("rc_mates_list",{p_code:code})); // 우수·최우수 메이트 집계(직원 전용)
     if(p==="/api/saseo")return ok({books:[],keys:{saseo:false}});
     if(p==="/api/meta")return ok({});
@@ -896,7 +906,7 @@ function jumpTo(id){const e=document.getElementById(id);if(e)e.scrollIntoView({b
 let doneId="";
 const PLOGO='<svg viewBox="0 0 410 480" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A3190"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="pA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00c9b7"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="pB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fc1ff"/><stop offset="1" stop-color="#4a84f0"/></linearGradient></defs><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#pR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#pA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#pB)"/></svg>';
 function sheet(r){
-  if(r.form)return `<div class="ps-h">${PLOGO}<div><b>서부 리딩 메이트</b><span>독후감</span></div></div><h1 class="ps-fm">독 후 감</h1>${fmView(r)}<div class="ps-f">서부 리딩 메이트 · 출력일 ${new Date().toLocaleDateString("ko-KR")}</div>`;
+  if(r.form)return `<div class="ps-h">${PLOGO}<div><b>서부 리딩 메이트</b><span>독후감</span></div></div><h1 class="ps-fm">독 후 감</h1>${fmView(r)}${(r.files||[]).length?`<p class="ps-m">첨부파일: ${r.files.map(x=>esc(x.name)).join(", ")}</p>`:""}<div class="ps-f">서부 리딩 메이트 · 출력일 ${new Date().toLocaleDateString("ko-KR")}</div>`;
   const d=new Date(r.createdAt),ds=d.getFullYear()+". "+(d.getMonth()+1)+". "+d.getDate()+".",cv=r.cover||fcov(r.book),cs=r.cards||[];
   const fm=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
   return `<div class="ps-h">${PLOGO}<div><b>서부 리딩 메이트</b><span>독후감</span></div></div>
@@ -1261,7 +1271,7 @@ function post(r){
   const body=cs.map((x,i)=>{const L=x.split("\n"),h=L.shift();return `<div class="c"><span class="n">${i+2+qo}/${t}</span><div class="k o">적용점 ${i+1}</div><h3>${fmt(h)}</h3><p>${fmt(L.join("\n"))}</p></div>`}).join("");
   return `<article class="post"><div class="ph"><span class="who"><span class="av2">${esc(r.uid.slice(0,1))}${MC.mate.includes(r.uid)?"<i>"+MEDAL+"</i>":""}</span><span><b>${esc(r.uid)}</b>${badge(r.uid)}</span></span><span>${new Date(r.createdAt).toLocaleDateString("ko-KR")}${r.uid===NAME?` · <button onclick="del('${r.id}')" style="text-decoration:underline">삭제</button>`:""}</span></div>
   <div class="car"><div class="c cover"${bg}><span class="n">1/${t}</span>${r.cat?`<div class="k"><b class="o">${esc(r.cat)}</b></div>`:""}${r.rating?`<div class="k o">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div>`:""}<div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div><h3>${fmt(r.headline||r.book)}</h3></div>${r.quote?`<div class="c q"><span class="n">2/${t}</span><div class="qm">“</div><h3>${esc(r.quote)}</h3><div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div></div>`:""}${body}</div>
-  ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}${(r.review||r.form)?`<button class="more" onclick="tg('${r.id}')"><span>${open[r.id]?"접기":"독후감 전문 보기"}</span><span>${open[r.id]?"⌃":"›"}</span></button>${open[r.id]?(r.form?fmView(r):`<div class="body">${esc(r.review)}</div>`):""}`:""}
+  ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}${fatList(r)}${(r.review||r.form)?`<button class="more" onclick="tg('${r.id}')"><span>${open[r.id]?"접기":"독후감 전문 보기"}</span><span>${open[r.id]?"⌃":"›"}</span></button>${open[r.id]?(r.form?fmView(r):`<div class="body">${esc(r.review)}</div>`):""}`:""}
   <div class="lks"><span class="hint">책 보기</span>${STORES.map(([n,f])=>`<a href="${f(encodeURIComponent(r.isbn||r.book))}" target="_blank" rel="noopener">${n}</a>`).join("")}${vid(r.book)?`<a href="https://youtu.be/${vid(r.book)}" target="_blank" rel="noopener">▶ 유튜브</a>`:""}</div><div class="act"><button class="${mine?"on":""}" onclick="lk('${r.id}')">${mine?"♥":"♡"} ${lk.length}</button><button onclick="tc('${r.id}')">💬 ${cm.length}</button><button class="r" onclick="printReview('${r.id}')">📄 PDF</button></div>
   ${openC[r.id]?`<div class="cm">${cm.map(c=>`<div><b>${esc(c.uid)}</b>${esc(c.text)}</div>`).join("")}<form onsubmit="return ac(event,'${r.id}')"><input placeholder="댓글 남기기" maxlength="300"><button class="btn">등록</button></form></div>`:""}</article>`;
 }
@@ -1503,10 +1513,43 @@ function fmHead(rows){return `<div class="rfg">${rows.map(([l,x,w])=>`<div class
 function fmView(r){const F=r.form||{},d=x=>`<div class="rfx">${esc(x||"")}</div>`;
   return `<div class="rfv">${fmHead([["소 속",d(F.dept)],["직 급",d(F.pos)],["이 름",d(F.name||r.uid)],["정리일",d(F.date)],["도서명",d(r.book),1],["저 자",d(r.author)],["출판사",d(F.publisher||r.publisher)],["읽은 기간",d(F.period),1]])}
   <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s])=>`<div class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><div class="rfx">${esc(F[k]||"")}</div></div>`).join("")}</div></div>`}
+// ===== 독후감 파일 올리기: 엑셀(xlsx)·워드(docx) 양식은 칸을 읽어 자동 채움, 모든 파일은 첨부(직원 전용 DB rc_files, 올리기 버튼을 누를 때 저장) =====
+let FUP=null;
+const ldJs=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=()=>ok(window[g]);s.onerror=no;document.head.appendChild(s)});
+const ab2b64=buf=>{const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
+const FUH=[["fd",["소속","부서"]],["fpos",["직급","직위","직책"]],["fn",["이름","성명"]],["fa",["저자","지은이"]],["fper",["읽은기간","독서기간"]],["fp",["출판사"]],["fdt",["정리일","작성일"]],["fb",["도서명","책제목","도서제목","제목"]]];
+const FUS=[["f_want",["얻고자하는것","얻고자하는"]],["f_summary",["내용정리","내용요약"]],["f_remember",["기억되는구절","기억에남는구절"]],["f_empathy",["공감되는구절","공감가는구절"]],["f_company",["회사적용점","회사에적용"]],["f_personal",["개인적용점","개인에적용"]]];
+// 표(행·열)에서 항목명 칸을 찾아 오른쪽 값을 읽음 · 구분 칸(얻고자 하는 것 등)은 다음 구분 전까지의 내용을 모두 모음
+function fuFill(g){const lab=s=>{const z=nz(s);if(!z)return null;for(const [id,al] of FUH)if(al.some(a=>z===a||(z.startsWith(a)&&z.length<=a.length+2)))return {id,h:1};for(const [id,al] of FUS)if(al.some(a=>z.startsWith(a)))return {id,h:0};return null};
+  const P=[];g.forEach((row,r)=>(row||[]).forEach((v,c)=>{const L=lab(String(v||""));if(L)P.push({...L,r,c})}));
+  const isL=(r,c)=>P.some(p=>p.r===r&&p.c===c);let n=0;
+  const set=(id,val)=>{val=String(val||"").trim();const e=$("#"+id);if(!e||!val||e.readOnly)return;e.value=val;n++};
+  P.forEach(p=>{if(p.h){const row=g[p.r]||[];for(let c=p.c+1;c<row.length;c++){if(isL(p.r,c))break;if(String(row[c]||"").trim()){set(p.id,row[c]);break}}}
+    else{const nx=P.filter(q=>!q.h&&q.r>p.r).map(q=>q.r),end=nx.length?Math.min(...nx):g.length,out=[];
+      for(let r=p.r;r<end;r++){const row=g[r]||[];for(let c=p.c+1;c<row.length;c++){const v=String(row[c]||"").trim();if(v&&!isL(r,c)&&!out.includes(v))out.push(v)}}set(p.id,out.join("\n"))}});
+  const tb=(($("#fb"))||{}).value||"";if(tb){const m=bsCat().find(b=>nz(b.title)===nz(tb));if(m){if(!B.cover)B.cover=m.cover||"";const a=$("#fa"),pp=$("#fp");if(a&&!a.value)a.value=m.author;if(pp&&!pp.value)pp.value=m.publisher}const rs=$("#res");if(rs)rs.innerHTML="";bsSel()}
+  return n}
+async function fuPick(src){const fl=src&&src.files&&src.files[0];if(src&&"value" in src)try{src.value=""}catch(e){}if(!fl)return;
+  if(fl.size>5*1024*1024){alert("5MB 이하 파일만 올릴 수 있어요.");return}
+  const box=$("#fu");if(box)box.innerHTML='<div class="fub"><i class="bsp"></i>파일을 읽는 중…</div>';
+  const buf=await fl.arrayBuffer(),ext=(fl.name.split(".").pop()||"").toLowerCase();let n=0,note="";
+  FUP={name:fl.name,mime:fl.type||"",size:fl.size,b64:ab2b64(buf)};
+  try{if(ext==="xlsx"||ext==="xls"){const X=await ldJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX");const wb=X.read(buf,{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];n=fuFill(X.utils.sheet_to_json(ws,{header:1,defval:"",raw:false}))}
+    else if(ext==="docx"){const M=await ldJs("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js","mammoth");const r=await M.convertToHtml({arrayBuffer:buf});const d=new DOMParser().parseFromString(r.value,"text/html"),g=[];d.querySelectorAll("tr").forEach(tr=>g.push([...tr.children].map(td=>{const ps=[...td.querySelectorAll("p")].map(p=>p.textContent.trim()).filter(Boolean);return ps.length?ps.join("\n"):td.textContent})));n=fuFill(g)}
+    else note="첨부만 돼요(이 형식은 칸 자동 채우기를 지원하지 않아요)"}catch(e){note="양식을 읽지 못해 첨부만 했어요"}
+  if((ext==="xlsx"||ext==="xls"||ext==="docx")&&!note&&!n)note="양식 칸을 찾지 못해 첨부만 했어요";
+  fuShow(n,note);uiw();saveDraft()}
+function fuShow(n,note){const box=$("#fu");if(!box)return;if(!FUP){box.innerHTML="";return}
+  box.innerHTML=`<div class="fub"><span class="fui">📎</span><span><b>${esc(FUP.name)}</b><small>${fsz(FUP.size)}${n?" · ✓ "+n+"칸 자동으로 채웠어요":""}${note?" · "+esc(note):""}</small></span><button type="button" onclick="FUP=null;fuShow();uiw()">빼기</button></div>`}
+async function fuGet(id,btn){if(btn)btn.disabled=true;try{const j=await api("/api/fileget",{id});if(!j||!j.b64)throw 0;const bin=atob(j.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:j.mime||"application/octet-stream"})),a=document.createElement("a");a.href=url;if(/^image\/|pdf$/.test(j.mime||""))a.target="_blank";else a.download=j.name||"첨부파일";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000)}
+  catch(e){alert("첨부파일을 열지 못했어요. 잠시 후 다시 시도해 주세요.")}finally{if(btn)btn.disabled=false}}
+const fatList=r=>(r.files||[]).length?`<div class="fat">${r.files.map(x=>`<button type="button" onclick="fuGet('${esc(x.id)}',this)">📎 ${esc(x.name)} <small>${fsz(x.size||0)}</small></button>`).join("")}</div>`:"";
 function form(){const dept=window.MYDEPT||lsg("rcdept");
   return `<div class="wf">
   <div><div class="gt" style="font-size:28px;font-weight:900">독후감 쓰기</div><span class="hint">서부사료 독후감 양식 · 소속·이름·정리일은 자동으로 들어가요</span></div>
-  <section class="wc rf">${fmHead([
+  <section class="wc rf"><label class="fuz" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fuPick(event.dataTransfer)"><input type="file" accept=".xlsx,.xls,.docx,.hwp,.hwpx,.pdf,image/*" onchange="fuPick(this)" hidden><b>📎 작성한 독후감 파일 올리기</b><small>엑셀·워드 양식은 아래 칸이 자동으로 채워지고, 한글·PDF·사진은 첨부돼요 · 5MB까지</small></label><div id="fu"></div>${fmHead([
     ["소 속",`<input id="fd" value="${esc(dept)}"${window.MYDEPT?" readonly":""} placeholder="소속">`],
     ["직 급",`<input id="fpos" value="${esc(lsg("rcpos"))}" placeholder="예: 대리" maxlength="20">`],
     ["이 름",`<input id="fn" value="${esc(NAME||"")}" readonly>`],
@@ -1529,7 +1572,7 @@ function uiw(){
   const n=FMS.filter(([k])=>v("f_"+k)).length,pct=Math.round(((tt?1:0)+n)/7*100);
   const pi=$("#wpi");if(pi)pi.style.width=pct+"%";
   const st=$("#wst");if(st)st.textContent="작성 진행도 "+pct+"%"+(pct>=70?" · 올릴 준비가 됐어요!":"");
-  const sbt=$("#wsub");if(sbt)sbt.classList.toggle("dim",!(tt&&(v("f_summary")||v("f_company")||v("f_personal"))));
+  const sbt=$("#wsub");if(sbt)sbt.classList.toggle("dim",!(tt&&(v("f_summary")||v("f_company")||v("f_personal")||FUP)));
 }
 function setStar(n){const e=$("#fsr");e.value=(+e.value===n?0:n);uiw();saveDraft()}
 function addTag(t){const e=$("#ft");if(!e.value.includes(t))e.value=(e.value.trim()+" "+t).trim()+" ";uiw();saveDraft()}
@@ -1578,10 +1621,11 @@ function addc(){const d=$("#cd");if(d.children.length<6){const t=document.create
 async function sub(){
   const v=i=>((($("#"+i))||{}).value||"").trim(),book=v("fb"),F={dept:v("fd"),pos:v("fpos"),name:NAME,period:v("fper"),date:today(),publisher:v("fp")};FMS.forEach(([k])=>F[k]=v("f_"+k));
   if(!book){alert("도서명을 입력해 주세요.");return}
-  if(!F.summary&&!F.company&&!F.personal){alert("내용정리나 적용점(회사·개인)을 입력해 주세요.");return}
+  if(!F.summary&&!F.company&&!F.personal&&!FUP){alert("내용정리나 적용점(회사·개인)을 입력하거나 독후감 파일을 올려 주세요.");return}
   try{localStorage.setItem("rcpos",F.pos);if(F.dept)localStorage.setItem("rcdept",F.dept)}catch(e){}
   const cards=[["회사 적용점",F.company],["개인 적용점",F.personal]].filter(x=>x[1]).map(x=>x[0]+"\n"+x[1]);
-  try{await api("/api/review",{book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F});try{localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=mr?mr.id:"";view="done";render();scrollTo(0,0)}
+  let files=[];if(FUP){try{const up=await api("/api/file",{name:FUP.name,mime:FUP.mime,size:FUP.size,b64:FUP.b64});if(!up||!up.id)throw 0;files=[{id:up.id,name:FUP.name,size:FUP.size,mime:FUP.mime}]}catch(e){alert("첨부파일을 올리지 못했어요. 파일을 빼고 다시 올리거나 잠시 후 시도해 주세요.");return}}
+  try{await api("/api/review",{files,book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F});FUP=null;try{localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=mr?mr.id:"";view="done";render();scrollTo(0,0)}
   catch(e){if(e)alert("올리지 못했어요.")}
 }
 // ===== 앱 시작 화면 (홈 화면 앱으로 열 때 · 미리보기: 주소 뒤 ?splash=1) =====
