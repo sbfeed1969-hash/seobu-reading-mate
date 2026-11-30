@@ -707,6 +707,9 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .sbf{scroll-snap-align:end}
 #rkx{min-height:calc(100dvh - 110px)}
 }
+/* 독후감 모아 받기(zip) */
+.wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
+.wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
 /* 독후감 파일 올리기 */
 .fuz{display:grid!important;gap:3px!important;justify-items:center;text-align:center;padding:14px 12px;border:1.5px dashed #9fb3e8;border-radius:14px;background:rgba(74,108,247,.05);cursor:pointer;transition:background .15s,border-color .15s}
 .fuz:hover,.fuz.on{background:rgba(74,108,247,.12);border-color:#4a6cf7}.fuz b{font-size:14.5px;color:#2b63e8}.fuz small{font-size:12px;font-weight:500;color:var(--sub);line-height:1.45}
@@ -1557,6 +1560,40 @@ async function fuGet(id,btn){if(btn)btn.disabled=true;try{const j=await api("/ap
   const url=URL.createObjectURL(new Blob([u],{type:j.mime||"application/octet-stream"})),a=document.createElement("a");a.href=url;if(/^image\/|pdf$/.test(j.mime||""))a.target="_blank";else a.download=j.name||"첨부파일";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000)}
   catch(e){alert("첨부파일을 열지 못했어요. 잠시 후 다시 시도해 주세요.")}finally{if(btn)btn.disabled=false}}
 const fatList=r=>(r.files||[]).length?`<div class="fat">${r.files.map(x=>`<button type="button" onclick="fuGet('${esc(x.id)}',this)">📎 ${esc(x.name)} <small>${fsz(x.size||0)}</small></button>`).join("")}</div>`:"";
+// ===== 독후감 모아 받기(zip): 기간(격월)별 · 올린 첨부(한글 등)는 원본 그대로, 모든 독후감은 워드(docx) 양식으로 · 목록.csv(엑셀로 열림) 포함 =====
+const bmKey=ts=>{const d=new Date(ts),m=d.getMonth()-d.getMonth()%2+1;return d.getFullYear()+"-"+String(m).padStart(2,"0")};
+const bmLabel=k=>{const [y,m]=k.split("-");return y+"년 "+(+m)+"~"+(+m+1)+"월"};
+function zipBox(){const R0=(D&&D.reviews)||[],ks=[...new Set(R0.map(r=>bmKey(r.createdAt)))].sort().reverse();if(!ks.length)return "";
+  return `<div class="wzip"><b>📦 독후감 모아 받기 (취합용)</b><small>기간을 고르면 그 기간 독후감을 zip 하나로 받아요 · 올린 한글 파일은 원본 그대로, 모든 독후감은 워드(docx) 양식으로 · 목록(엑셀용) 포함</small><div class="wzr"><select id="zk" aria-label="기간">${ks.map(k=>`<option value="${k}">${bmLabel(k)} · ${R0.filter(r=>bmKey(r.createdAt)===k).length}편</option>`).join("")}</select><button type="button" class="btn" id="zb" onclick="rcZip()">zip으로 받기</button></div><div class="hint" id="zst"></div></div>`}
+const xe=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const wP=(s,b,c,sz)=>String(s==null?"":s).split("\n").map(l=>`<w:p><w:pPr><w:spacing w:after="0" w:line="300" w:lineRule="auto"/>${c?'<w:jc w:val="center"/>':""}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>${b?"<w:b/>":""}<w:sz w:val="${sz||20}"/></w:rPr><w:t xml:space="preserve">${xe(l)}</w:t></w:r></w:p>`).join("");
+const wC=(s,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:""}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:""}<w:vAlign w:val="${o.top?"top":"center"}"/></w:tcPr>${wP(s,!!o.fill,!!o.fill)}</w:tc>`;
+const wT=(grid,rows)=>{const bd=["top","left","bottom","right","insideH","insideV"].map(x=>`<w:${x} w:val="single" w:sz="8" w:space="0" w:color="1F2A44"/>`).join("");return `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(g=>`<w:gridCol w:w="${g}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`};
+const wR=(cells,h)=>`<w:tr>${h?`<w:trPr><w:trHeight w:val="${h}"/></w:trPr>`:""}${cells}</w:tr>`;
+// 독후감 한 편 → 서부사료 독후감 양식 docx (예전 카드뉴스형 독후감도 같은 양식 칸에 맞춰 넣음)
+function rvForm(r){if(r.form)return r.form;return {summary:r.review||"",remember:r.quote||"",company:(r.cards||[]).join("\n\n")}}
+async function rvDocx(Z,r){const F=rvForm(r),L="B4C7E7",H="8EAADB",d=new Date(r.createdAt),ds=d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");
+  const head=wT([1500,3300,1500,3300],[wR(wC("소 속",1500,{fill:L})+wC(F.dept,3300)+wC("직 급",1500,{fill:L})+wC(F.pos,3300),440),wR(wC("이 름",1500,{fill:L})+wC(F.name||r.uid,3300)+wC("정리일",1500,{fill:L})+wC(F.date||ds,3300),440),wR(wC("도서명",1500,{fill:L})+wC(r.book,8100,{span:3}),440),wR(wC("저 자",1500,{fill:L})+wC(r.author,3300)+wC("출판사",1500,{fill:L})+wC(F.publisher||r.publisher,3300),440),wR(wC("읽은 기간",1500,{fill:L})+wC(F.period,8100,{span:3}),440)]);
+  const hs={want:1300,summary:3000,remember:1700,empathy:1300,company:2300,personal:2300};
+  const body=wT([1900,7700],[wR(wC("구분",1900,{fill:H})+wC("내용",7700,{fill:H}),400)].concat(FMS.map(([k,l,s])=>wR(wC(l+(s?"\n("+s+")":""),1900,{fill:L})+wC(F[k],7700,{top:1}),hs[k]))));
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${wP("독 후 감",1,1,36)}<w:p/>${head}<w:p/>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1150" w:bottom="1000" w:left="1150" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const z=new Z();z.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file("word/document.xml",doc);return z.generateAsync({type:"uint8array"})}
+const fnSafe=s=>String(s||"").replace(/[\\/:*?"<>|\r\n\t]+/g," ").replace(/\s+/g," ").trim().slice(0,60);
+async function rcZip(){const k=(($("#zk"))||{}).value;if(!k)return;const st=$("#zst"),bt=$("#zb"),say=m=>{if(st)st.textContent=m};
+  const L=D.reviews.filter(r=>bmKey(r.createdAt)===k).sort((a,b)=>a.createdAt-b.createdAt);if(!L.length){say("이 기간에는 독후감이 없어요.");return}
+  if(bt)bt.disabled=true;let miss=0;
+  try{say("준비하는 중…");const Z=await ldJs("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip"),zip=new Z(),root=fnSafe("독후감_"+bmLabel(k))+"/";
+    const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=[["번호","소속","직급","이름","도서명","저자","출판사","읽은 기간","정리일","올린 날짜","첨부파일"].map(q).join(",")];
+    for(let i=0;i<L.length;i++){const r=L[i],F=rvForm(r),pre=String(i+1).padStart(2,"0")+"_"+fnSafe([F.dept,F.name||r.uid,r.book].filter(Boolean).join("_"));say(`${i+1} / ${L.length}편 묶는 중…`);
+      zip.file(root+"양식(워드)/"+pre+".docx",await rvDocx(Z,r));
+      for(const x of (r.files||[])){try{const j=await api("/api/fileget",{id:x.id});if(!j||!j.b64)throw 0;zip.file(root+"첨부(원본)/"+pre+"_"+fnSafe(x.name||"첨부"),j.b64,{base64:true})}catch(e){miss++}}
+      rows.push([i+1,F.dept,F.pos,F.name||r.uid,r.book,r.author,F.publisher||r.publisher,F.period,F.date,new Date(r.createdAt).toLocaleDateString("ko-KR"),(r.files||[]).map(x=>x.name).join(" / ")].map(q).join(","))}
+    zip.file(root+"목록.csv","\ufeff"+rows.join("\r\n"));say("zip 파일 만드는 중…");
+    const blob=await zip.generateAsync({type:"blob"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fnSafe("독후감_"+bmLabel(k))+".zip";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);
+    say(`✓ ${L.length}편을 받았어요${miss?` · 첨부 ${miss}개는 받지 못했어요`:""}`)}
+  catch(e){say("만들지 못했어요. 잠시 후 다시 시도해 주세요.")}finally{if(bt)bt.disabled=false}}
 function form(){const dept=window.MYDEPT||lsg("rcdept");
   return `<div class="wf">
   <div><div class="gt" style="font-size:28px;font-weight:900">독후감 쓰기</div><span class="hint">서부사료 독후감 양식 · 소속·이름·정리일은 자동으로 들어가요</span></div>
@@ -1571,6 +1608,7 @@ function form(){const dept=window.MYDEPT||lsg("rcdept");
     <div id="res" class="bsw" role="listbox" aria-label="책 검색 결과"></div><input type="hidden" id="fc" value="">
     <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s,h])=>`<label class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><textarea id="f_${k}" style="min-height:${h}px"></textarea></label>`).join("")}</div><label class="fuz" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fuPick(event.dataTransfer)"><input type="file" accept=".xlsx,.xls,.docx,.hwp,.hwpx,.pdf,image/*" onchange="fuPick(this)" hidden><b>📎 작성한 독후감 파일 올리기</b><small>엑셀·워드 양식은 위 칸이 자동으로 채워지고, 한글·PDF·사진은 첨부돼요 · 5MB까지</small></label><div id="fu"></div></section>
   <div class="wbar"><div style="flex:1"><div class="hint" id="wst">작성 진행도 0%</div><div class="wpb"><i id="wpi"></i></div></div><button class="btn dim" id="wsub" onclick="sub()">독후감 올리기</button></div>
+  ${zipBox()}
   <div class="wadm"><span>관리자용 · 독후감 자료</span><button onclick="rcExport()">💾 백업 저장</button><label>📥 백업 합치기<input type="file" accept=".json" onchange="rcImport(this)" hidden></label></div>
   </div>`;
 }
