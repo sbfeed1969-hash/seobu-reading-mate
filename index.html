@@ -396,7 +396,10 @@ body.nolog header+div{display:none}
 @keyframes splUp{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 /* 우수 독후감 카드뉴스 (직원 전용) */
-.sitw.cnw{margin-top:20px!important}.cnload{margin:20px 16px 0;padding:18px;border-radius:18px;background:var(--panel);border:1px dashed var(--line);text-align:center;font-size:13px;color:var(--sub)}
+.sitw.cnw{margin-top:20px!important}
+#app.vin{animation:vin .24s ease-out both}@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#app.vin{animation:none}}
+.sk{display:block;border-radius:16px;background:linear-gradient(90deg,var(--line) 0%,rgba(255,255,255,.55) 40%,var(--line) 80%);background-size:300% 100%;animation:skm 1.2s ease-in-out infinite;opacity:.7}@keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
+.sk-card{margin:10px 16px 0;aspect-ratio:4/5;max-height:62vh;border-radius:20px}.sk-line{height:44px;margin:14px 0 0;border-radius:999px}.sk-box{height:96px;margin:12px 0 0}.sk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sk-grid i{height:62px;border-radius:14px}.cnload{margin:20px 16px 0;padding:18px;border-radius:18px;background:var(--panel);border:1px dashed var(--line);text-align:center;font-size:13px;color:var(--sub)}
 .cnc{position:relative;flex:0 0 100%;max-width:100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;padding:0;border:0;border-radius:20px;overflow:hidden;background:#f2ede3;box-shadow:0 6px 18px rgba(20,30,80,.12);cursor:zoom-in}
 .cnc img{display:block;width:100%;aspect-ratio:1080/1350;object-fit:cover}
 .cnc>span{position:absolute;right:12px;bottom:12px;padding:3px 10px;border-radius:999px;background:rgba(20,26,50,.65);color:#fff;font-size:12px;font-weight:700}
@@ -868,7 +871,8 @@ const segBar=()=>`<div class="seg"><button class="${rtab==="m"?"on":""}" onclick
 // 우수 메이트: 그 2개월 동안 카드뉴스로 소개된 우수 독후감 작성자(★)
 // 최우수 메이트: 한 해 동안 우수 선정(★) 횟수가 가장 많은 사람 → 같으면 독후감 제출 편수가 많은 순 (BEST_PICK으로 직접 지정 가능)
 let MT=null,rp=0;
-async function loadMates(){if(MT!==null||!NAME)return;MT=[];try{const j=await api("/api/mates");MT=Array.isArray(j)?j:[]}catch(e){MT=[]}if(view==="rank"||view==="feed")render()}
+let MTP=null;
+function loadMates(){if(MT!==null||!NAME)return Promise.resolve();if(MTP)return MTP;MTP=(async()=>{let r=[];try{const j=await api("/api/mates");r=Array.isArray(j)?j:[]}catch(e){}MT=r;MTP=null;if(view==="rank"){const el=document.getElementById("rkx");if(el)el.innerHTML=rtab==="y"?rankY():rankM()}})();return MTP}
 const mtPeriods=()=>[...new Set((MT||[]).map(r=>r.p))].sort();
 const mtLabel=p=>{const[y,m]=p.split("-").map(Number);return `${y}년 ${m}~${m+1}월`};
 function mtYear(y){const R=(MT||[]).filter(r=>r.p.startsWith(y+"-")),st={};
@@ -881,7 +885,7 @@ function mtCard(r){return `<div class="mcard mc3"><div class="av">${esc(r.n.slic
 function monthsList(Y){return Y.months.length?Y.months.slice().reverse().map(o=>`<div class="rk sp2"><b>${o.m+1}월</b><span class="mlist">${o.mate.length?o.mate.map(u=>`<span>${MEDAL} ${esc(u)}</span>`).join(""):'<span class="hint">선정자 없음</span>'}</span></div>`).join(""):'<div class="hint">아직 기록이 없어요</div>'}
 function yearRank(Y){return Y.order.length?Y.order.slice(0,5).map(([u,o],i)=>`<div class="rk${i?"":" top"}"><span class="md">${i+1}</span><div class="rkm"><b>${esc(u)}${u===NAME?" (나)":""}</b></div><span class="hint rks">독후감 ${o.n}편<br>공감 ${o.l}</span></div>`).join(""):'<div class="hint">아직 기록이 없어요</div>'}
 function rankY(){
-  if(MT===null){setTimeout(loadMates,0);return `<div class="form">${segBar()}<div class="empty">메이트 기록을 불러오는 중…</div></div>`}
+  if(MT===null){setTimeout(loadMates,0);return `<div class="form">${segBar()}<div class="sk sk-line"></div><div class="sk sk-box"></div><div class="sk-grid"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>`}
   if(MT.length){const P=mtPeriods(),ys=[...new Set(P.map(p=>+p.slice(0,4)))],y=Math.min(Math.max(ry,ys[0]),ys[ys.length-1]),Y=mtYear(y),b=Y.best&&Y.st[Y.best];
     const bc=b?`<div class="bestc"><div class="bt">🏆 ${y}년 최우수 메이트${Y.done||BEST_PICK[y]?"":" · 집계 중"}</div><div class="av big">${esc(Y.best.slice(0,1))}<span class="ab">🏆</span></div><b class="bn">${esc(Y.best)} <small class="hint">${esc(b.r||"")}</small>${Y.best===NAME?" (나)":""}</b><div class="mc2">${esc(b.d||"")}</div><div class="mc2">우수 선정 <b>${b.w}회</b> · 독후감 ${b.n}편</div></div>`:'<div class="empty" style="padding:30px 0">아직 집계된 기록이 없어요</div>';
     const rk=Y.order.slice(0,10).map(([u,o],i)=>`<div class="rk${i?"":" top"}"><span class="md">${["👑","🥈","🥉"][i]||i+1}</span><div class="rkm"><b>${esc(u)}${u===NAME?" (나)":""}</b><small class="hint">${esc(o.d||"")}</small></div><span class="hint rks">우수 ${o.w}회<br>독후감 ${o.n}편</span></div>`).join("");
@@ -1017,6 +1021,7 @@ async function load(force){
   if(!NAME){if(force||(view!=="login"&&view!=="join")){view=JOIN?"join":"login";render()}return}
   let nd;try{nd=await api("/api/data")}catch(e){return}
   const same=JSON.stringify(nd)===JSON.stringify(D);D=nd;
+  if(NAME&&!isGuest())setTimeout(()=>{cnFont();loadCards();loadMates()},300); // 메이트 탭 미리 준비
   if(same&&!force)return; // 새 글·공감·댓글이 없으면 화면을 다시 그리지 않음(넘기던 카드 위치 유지)
   const a=document.activeElement;if(!force&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   if(view==="feed"||view==="rank"||view==="intro")render();
@@ -1026,11 +1031,11 @@ function keepUI(){const s={};document.querySelectorAll("#app .sitw").forEach((w,
 function restoreUI(s){document.querySelectorAll("#app .sitw").forEach((w,i)=>{const v=s[w.className+"#"+i];if(!v)return;w.querySelectorAll(".isl").forEach((e,j)=>{if(v.open[j]){e.classList.add("open");const b=e.querySelector(".imore");if(b)b.textContent="접기 ▲"}});const c=w.querySelector(".sitc");if(c&&v.x){c.style.scrollSnapType="none";c.scrollLeft=v.x;requestAnimationFrame(()=>{c.style.scrollSnapType=""})}})}
 function render(){const ui=(view==="feed"||view==="rank"||view==="req")?keepUI():null;MC=mates(0);MC.best=prevBest();if(MT&&MT.length){const P=mtPeriods();MC.mate=mtStars(P[P.length-1]).map(r=>r.n);const ly=mtYear(new Date().getFullYear()-1);if(ly.best)MC.best=ly.best}
   $("#nav").innerHTML=(canInstall()&&view!=="login"&&view!=="join"?'<button class="lo ins" onclick="installApp()">📲 앱 설치</button>':"")+navHtml();
-  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);
+  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
 }
 function navHtml(){const L=view==="login"||view==="join";return NAME&&!L?'<button class="lo" onclick="logout()" aria-label="로그아웃">로그아웃</button>':isGuest()&&!L?'<button class="lo lin" onclick="toLogin()">🔑 로그인</button>':""}
 let LOCK="write";
-function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();uiw()}scrollTo(0,0)}
+function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();uiw()}scrollTo(0,0);const A=$("#app");A.classList.remove("vin");void A.offsetWidth;A.classList.add("vin")}
 const LOGIN_LOGO='<svg viewBox="0 0 410 480" aria-hidden="true"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg>';
 const lerr=m=>{const e=$("#lerr");if(e){e.textContent=m||"";e.style.display=m?"block":"none"}};
 // ===== 홈 화면 설치(PWA) =====
@@ -1283,7 +1288,8 @@ function restoreDraft(){try{const d=JSON.parse(localStorage.getItem("rcdraft")||
 document.addEventListener("input",()=>{if(view==="write"){saveDraft();uiw()}});
 // ===== 우수 독후감 카드뉴스 (직원 전용 · 서버 rc_cards에서 로그인 직원에게만 전달) =====
 let CN=null;
-async function loadCards(){if(CN!==null||!NAME)return;CN=[];try{const j=await api("/api/cards");CN=Array.isArray(j)?j:[]}catch(e){CN=[]}if(view==="feed"||view==="rank"){const el=document.querySelector(".cnw");if(el)el.outerHTML=cnSec()}}
+let CNP=null;
+function loadCards(){if(CN!==null||!NAME)return Promise.resolve();if(CNP)return CNP;CNP=(async()=>{let r=[];try{const j=await api("/api/cards");r=Array.isArray(j)?j:[]}catch(e){}CN=r;CNP=null;if(view==="rank"){const el=document.querySelector(".cnw");if(el){el.outerHTML=cnSec();fitCards()}}})();return CNP}
 const cnFont=()=>{if(document.getElementById("cnfont"))return;const l=document.createElement("link");l.id="cnfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Myeongjo:wght@700;800&display=swap";document.head.appendChild(l)};
 // 목록 카드: 한 장이 휴대폰 한 화면(헤더·제목·하단 메뉴 제외)에 들어오도록 카드마다 자동 축소
 function fitCards(){const tb=document.querySelector(".tabbar"),hd=document.querySelector("header");const avail=innerHeight-(hd?hd.offsetHeight:56)-(innerWidth<1024&&tb?tb.offsetHeight:0)-120;
@@ -1291,7 +1297,7 @@ function fitCards(){const tb=document.querySelector(".tabbar"),hd=document.query
   document.querySelectorAll(".cnw .cnc.cnh .cnhb").forEach(b=>{const c=b.parentElement;b.style.zoom="";b.style.transform="";b.style.width="";c.style.height="";const h=b.offsetHeight,z=Math.max(.88,Math.min(1,avail/h));
     if(z<1){b.style.width=(c.clientWidth/z).toFixed(1)+"px";b.style.transformOrigin="0 0";b.style.transform="scale("+z.toFixed(3)+")";c.style.height=(b.offsetHeight*z).toFixed(1)+"px"}})}
 addEventListener("resize",()=>{if(document.querySelector(".cnw .cnh"))fitCards()});
-function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCards,0);setTimeout(fitCards,600)}if(CN===null){setTimeout(loadCards,0);return '<div class="cnw"><div class="cnload">🏆 우수 독후감 카드뉴스를 불러오는 중…</div></div>'}
+function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCards,0);setTimeout(fitCards,600)}if(CN===null){setTimeout(loadCards,0);return '<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="hint">불러오는 중…</span></div><div class="sk sk-card"></div></div>'}
   if(!CN.length)return '<div class="cnw"></div>';
   // 최신 카드뉴스 1세트는 넘겨보기, 그 아래에 전체 목록(카드뉴스 보기 · 독후감 모음 PDF 바로보기)
   const S=CN[0],si=0;
@@ -1349,9 +1355,9 @@ function feed(){
 }const act=async(p,b)=>{try{await api(p,b);await load(1)}catch(e){if(e)alert(e.message||"처리하지 못했어요.")}};
 const tg=id=>{open[id]=!open[id];render()},tc=id=>{openC[id]=!openC[id];render()},lk=id=>act("/api/like",{id}),del=id=>confirm("이 독후감을 삭제할까요?")&&act("/api/delete",{id});
 function ac(e,id){e.preventDefault();const i=e.target.querySelector("input"),t=i.value.trim();if(!t)return false;i.value="";act("/api/comment",{id,text:t});return false}
-function rank(){return cnSec()+(rtab==="y"?rankY():rankM())}
+function rank(){return cnSec()+'<div id="rkx">'+(rtab==="y"?rankY():rankM())+'</div>'}
 function rankM(){
-  if(MT===null){setTimeout(loadMates,0);return `<div class="form">${segBar()}<div class="empty">메이트 기록을 불러오는 중…</div></div>`}
+  if(MT===null){setTimeout(loadMates,0);return `<div class="form">${segBar()}<div class="sk sk-line"></div><div class="sk sk-box"></div><div class="sk-grid"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>`}
   if(MT.length){const P=mtPeriods();rp=Math.min(Math.max(rp,0),P.length-1);const p=P[P.length-1-rp],S=mtStars(p),all=(MT||[]).filter(r=>r.p===p),cs=CN&&CN.findIndex(X=>X.set_id===p.slice(0,4)+"-"+p.slice(5)+String(+p.slice(5)+1).padStart(2,"0"));
     return `<div class="form">${segBar()}<div class="mnav"><button class="rnd" onclick="rp++;render()" ${rp>=P.length-1?"disabled":""} aria-label="이전 기간">‹</button><div><div class="hint">격월 우수 메이트</div><b style="font-size:20px;white-space:nowrap">${MEDAL} ${esc(mtLabel(p))}</b></div><button class="rnd" onclick="rp--;render()" ${rp<=0?"disabled":""} aria-label="다음 기간">›</button></div>${(()=>{const bs=[...new Set(S.map(r=>r.b).filter(Boolean))],one=bs.length===1,bk=one?bs[0]:(cs>=0&&CN[cs].book)||"";
       return `<div class="mtp"><div class="mtph">${bk?`<span class="mtpb">📖 ${esc(bk)}</span>`:""}<span class="mtpc">독후감 ${all.length}편 중 <b>${S.length}명</b> 선정</span></div>${cs>=0?`<div class="mtb"><button onclick="cnOpen(${cs},0)">🖼️ 카드뉴스</button>${CN[cs].pdf?`<button onclick="pdfOpen(${cs})">📄 독후감 모음</button>`:""}</div>`:""}</div><div class="mtgrid">${S.map(r=>`<div class="mtc${r.n===NAME?" me":""}"><div class="mta">${esc(r.n.slice(0,1))}<i>${MEDAL}</i></div><div class="mti"><b>${esc(r.n)}<small>${esc(r.r||"")}</small></b><span>${esc(r.d||"")}</span>${!one&&r.b?`<em>${esc(r.b)}</em>`:""}</div></div>`).join("")}</div>`})()}</div>`}
