@@ -218,7 +218,7 @@ body.nolog .tabbar{display:none}body.nolog .wrap{padding-bottom:0}
   .rq .rbi .nw{display:none}
   .rq .rbi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
   .rq .rb .btn{padding:5px 10px}
-  .rq:not(.all) .rbl>.rb:nth-child(n+6){display:none}
+  .rq:not(.all):not(.flat) .rbl>.rb:nth-child(n+6){display:none}
   .rq.all .rbl{max-height:calc(100dvh - 300px);min-height:240px;overflow-y:auto;overscroll-behavior:contain;mask-image:linear-gradient(180deg,#000 calc(100% - 24px),transparent)}
   /* 소개: 섹션마다 한 화면 */
   .mt .hero{min-height:0!important;padding:26px 20px 28px!important}
@@ -420,6 +420,7 @@ body.nolog header+div{display:none}
 /* 우수 독후감 모아보기 목록 · PDF 바로보기 */
 .cnl{margin:14px 16px 0;padding:14px 14px 6px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.cnlh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}.cnlh b{font-size:16px}.cnl ul{list-style:none;margin:0;padding:0}.cnl li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.cnl li:first-child{border-top:0}.cnli{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cnlp{font-size:12px;font-weight:800;color:#2c6e49}.cnlp em{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ff7a1a;color:#fff;font-size:10.5px}.cnli b{font-size:14.5px;line-height:1.3;word-break:keep-all}.cnli small{font-size:12px;color:var(--sub)}.cnlb{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.cnlb button,.mtb button{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg,#fff);font-size:12.5px;font-weight:700;color:var(--fg);white-space:nowrap}.cnlb button:hover,.mtb button:hover{border-color:#c7d2fe;background:var(--mb)}
 .mtb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.mtg{margin-top:10px}
+.rq.flat>summary{display:none}.rq.flat{padding-top:4px}
 .mtr{padding:12px 14px 13px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-top:10px}.mtrh{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;min-width:0}.mtrh b{flex:0 0 auto;font-size:15.5px;font-weight:900;color:#2c6e49;white-space:nowrap}.mtrh small{flex:1;min-width:0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtrh em{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--mb);color:var(--sub)}.mtrn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mtrn span{display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:10px;background:var(--mb);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}.mtrn .mdl{width:15px;height:15px;flex:0 0 auto}
 .pdv .pdb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:pan-x pan-y pinch-zoom}.pdp{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:100%;flex:0 0 auto}.pdp canvas{display:block;max-width:100%}.pdm{margin:40px 16px;text-align:center;opacity:.8}
 @media (min-width:1024px){.cnv.zoom .cnvp img{width:1080px}}
@@ -865,6 +866,8 @@ const REQ=RAW.map(([g,ss])=>({g,s:ss.map(([n,ids])=>({n,ids,b:ids.map(i=>BOOKS[i
 // 필독서 분야 순서 (바꾸려면 여기만): Basic → 신규입사자 필독서 → 축산 → Management → Innovation → Sales/MKT
 {const ORD=["Basic","신규입사자 필독서","축산","Management","Innovation","Sales/MKT"],ix=g=>{const i=ORD.indexOf(g);return i<0?99:i};REQ.sort((a,b)=>ix(a.g)-ix(b.g));
  const L=REQ.find(G=>G.g==="축산");if(L){const k=L.s.findIndex(S=>S.n==="축산 기업 이야기");if(k>=0)L.s.splice(k,1)}} // 축산 기업 이야기는 빼기
+// Basic·축산은 소분류 없이 한 목록으로(중복 제거, 기존 순서 유지)
+for(const g of ["Basic","축산"]){const G=REQ.find(x=>x.g===g);if(G&&G.s.length>1){const ids=[],b=[];G.s.forEach(S=>S.ids.forEach((id,k)=>{if(!ids.includes(id)){ids.push(id);b.push(S.b[k])}}));G.s=[{n:g,ids,b,flat:1}]}}
 // ===== 혁신 기업가 추천 도서 (인터뷰·블로그·평전 등에서 공개적으로 추천한 책 · 알라딘 확인) =====
 const INNO=[
 {n:"일론 머스크",r:"테슬라·스페이스X CEO",b:[["67581309","애플 창업자의 삶과 집념을 담은 공식 전기"],["401291344","유전자의 눈으로 진화를 다시 본 과학 고전"],["100441871","인간을 뛰어넘는 AI가 오는 경로와 위험, 통제 전략"],["331482604","분업과 시장의 원리로 근대 경제학을 연 고전"],["345347964","머스크·피터 틸 등 페이팔 창업자들의 성장 이야기"],["124682303","AI가 바꿀 일·전쟁·인류의 미래 시나리오"],["210176072","우주의 기원부터 생명·의식까지 물리학으로 풀어낸 책"],["171345378","딥러닝의 수학적 기초부터 생성 모델까지 다룬 교과서"],["89556499","초지능이 인류의 마지막 발명이 될 수 있다는 경고"],["352971814","사회가 왜 편을 가르고 극단으로 치닫는지 분석한 책"],["1386983","건물·다리·비행기가 무너지지 않는 원리를 쉽게 푼 공학 입문서"],["119663618","액체 로켓 추진제 개발의 역사를 유쾌하게 풀어낸 책"],["341965373","운명에 맞서 세상에 도전한 모험가 12인의 삶"],["274568928","인간의 선호를 배우는 안전한 AI를 제안한 책"],["543098","항공·영화 사업으로 세상을 뒤흔든 억만장자의 평전"],["17076689","러시아를 34년간 이끈 여제 예카테리나의 전기"],["32034640","제국의 몰락을 예견한 수학자의 SF 대서사"],["50527650","나폴레옹 시대 유럽의 정치·전쟁·문화를 다룬 역사서"],["54138579","'외계인은 다 어디 있나?' 페르미 역설에 대한 75가지 해답"]]},
@@ -896,9 +899,9 @@ function pickRg(i,fromBottom){rg=i;render();if(fromBottom)toRqTop()}
 function rlist(){
   const m=myBooks(),G=REQ[rg],done=x=>m.has(nz(x)),cnt=x=>D.reviews.filter(r=>nz(r.book)===nz(x)).length;
   const all=!!(rqs||rqf==="un");
-  return G.s.map((S,si)=>`<details class="rq${all?" all":""}"${(si===0||rqs||innerWidth>=1024)?" open":""}><summary><b>${esc(S.n)}</b><span class="hint">${S.b.length}권${S.b.filter(done).length?` · ✅ ${S.b.filter(done).length}`:""}</span></summary><div class="rbl">${S.b.map((x,k)=>{
+  return G.s.map((S,si)=>`<details class="rq${all&&!S.flat?" all":""}${S.flat?" flat":""}"${(S.flat||si===0||rqs||innerWidth>=1024)?" open":""}><summary><b>${esc(S.n)}</b><span class="hint">${S.b.length}권${S.b.filter(done).length?` · ✅ ${S.b.filter(done).length}`:""}</span></summary><div class="rbl">${S.b.map((x,k)=>{
     const id=S.ids[k],b=BOOKS[id];if((rqf==="un"&&done(x))||(rqs&&!nz(x+b.a).includes(nz(rqs))))return "";const u=esc(bookLink(id));
-    return `<div class="rb"><a class="rbc" href="${u}" target="_blank" rel="noopener" aria-label="${esc(x)} 책 소개 보기"><img src="${BIMG[id]}" alt=""></a><span class="rbi"><a class="rbt" href="${u}" target="_blank" rel="noopener">${done(x)?"✅ ":""}${esc(x)}</a>${b.n?'<b class="nw">NEW</b>':""}<small class="hint">${esc(b.a)}${b.p?" · "+esc(b.p):""}${b.y?" · "+b.y:""}</small></span><span class="hint">${cnt(x)?"💬"+cnt(x):""}</span><button class="btn g" onclick="wr(${rg},${si},${k})">쓰기</button></div>`}).join("")}</div>${!all&&S.b.length>5?`<button class="rqm" onclick="rqMore(this,${S.b.length})">${S.b.length}권 모두 보기 ▼</button>`:""}</details>`).join("");
+    return `<div class="rb"><a class="rbc" href="${u}" target="_blank" rel="noopener" aria-label="${esc(x)} 책 소개 보기"><img src="${BIMG[id]}" alt=""></a><span class="rbi"><a class="rbt" href="${u}" target="_blank" rel="noopener">${done(x)?"✅ ":""}${esc(x)}</a>${b.n?'<b class="nw">NEW</b>':""}<small class="hint">${esc(b.a)}${b.p?" · "+esc(b.p):""}${b.y?" · "+b.y:""}</small></span><span class="hint">${cnt(x)?"💬"+cnt(x):""}</span><button class="btn g" onclick="wr(${rg},${si},${k})">쓰기</button></div>`}).join("")}</div>${!all&&!S.flat&&S.b.length>5?`<button class="rqm" onclick="rqMore(this,${S.b.length})">${S.b.length}권 모두 보기 ▼</button>`:""}</details>`).join("");
 }
 // 모바일: 분류 하나씩만 펼치고(아코디언), 모두 보기는 목록 안에서 스크롤
 function rqMore(b,n){const d=b.closest(".rq"),o=d.classList.toggle("all");b.textContent=o?"접기 ▲":n+"권 모두 보기 ▼";d.querySelector(".rbl").scrollTop=0;if(window.innerWidth<=640)window.scrollTo({top:d.getBoundingClientRect().top+window.scrollY-72,behavior:"smooth"})}
