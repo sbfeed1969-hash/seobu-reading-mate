@@ -218,7 +218,7 @@ body.nolog .tabbar{display:none}body.nolog .wrap{padding-bottom:0}
   .rq .rbi .nw{display:none}
   .rq .rbi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
   .rq .rb .btn{padding:5px 10px}
-  .rq:not(.all):not(.flat) .rbl>.rb:nth-child(n+6){display:none}
+  .rq:not(.all) .rbl>.rb:nth-child(n+6){display:none}.rq.flat.all .rbl{max-height:none;min-height:0;overflow:visible;mask-image:none}
   .rq.all .rbl{max-height:calc(100dvh - 300px);min-height:240px;overflow-y:auto;overscroll-behavior:contain;mask-image:linear-gradient(180deg,#000 calc(100% - 24px),transparent)}
   /* 소개: 섹션마다 한 화면 */
   .mt .hero{min-height:0!important;padding:26px 20px 28px!important}
@@ -977,12 +977,12 @@ function pickRg(i,fromBottom){rg=i;render();if(fromBottom)toRqTop()}
 function rlist(){
   const m=myBooks(),G=REQ[rg],done=x=>m.has(nz(x)),cnt=x=>D.reviews.filter(r=>nz(r.book)===nz(x)).length;
   const all=!!(rqs||rqf==="un");
-  return G.s.map((S,si)=>`<details class="rq${all&&!S.flat?" all":""}${S.flat?" flat":""}"${(S.flat||si===0||rqs||innerWidth>=1024)?" open":""}><summary><b>${esc(S.n)}</b><span class="hint">${S.b.length}권${S.b.filter(done).length?` · ✅ ${S.b.filter(done).length}`:""}</span></summary><div class="rbl">${S.b.map((x,k)=>{
+  return G.s.map((S,si)=>`<details class="rq${all?" all":""}${S.flat?" flat":""}"${(S.flat||si===0||rqs||innerWidth>=1024)?" open":""}><summary><b>${esc(S.n)}</b><span class="hint">${S.b.length}권${S.b.filter(done).length?` · ✅ ${S.b.filter(done).length}`:""}</span></summary><div class="rbl">${S.b.map((x,k)=>{
     const id=S.ids[k],b=BOOKS[id];if((rqf==="un"&&done(x))||(rqs&&!nz(x+b.a).includes(nz(rqs))))return "";const u=esc(bookLink(id));
-    return `<div class="rb"><a class="rbc" href="${u}" target="_blank" rel="noopener" aria-label="${esc(x)} 책 소개 보기"><img src="${BIMG[id]}" alt=""></a><span class="rbi"><a class="rbt" href="${u}" target="_blank" rel="noopener">${done(x)?"✅ ":""}${esc(x)}</a>${b.n?'<b class="nw">NEW</b>':""}<small class="hint">${esc(b.a)}${b.p?" · "+esc(b.p):""}${b.y?" · "+b.y:""}</small></span><span class="hint">${cnt(x)?"💬"+cnt(x):""}</span><button class="btn g" onclick="wr(${rg},${si},${k})">쓰기</button></div>`}).join("")}</div>${!all&&!S.flat&&S.b.length>5?`<button class="rqm" onclick="rqMore(this,${S.b.length})">${S.b.length}권 모두 보기 ▼</button>`:""}</details>`).join("");
+    return `<div class="rb"><a class="rbc" href="${u}" target="_blank" rel="noopener" aria-label="${esc(x)} 책 소개 보기"><img src="${BIMG[id]}" alt=""></a><span class="rbi"><a class="rbt" href="${u}" target="_blank" rel="noopener">${done(x)?"✅ ":""}${esc(x)}</a>${b.n?'<b class="nw">NEW</b>':""}<small class="hint">${esc(b.a)}${b.p?" · "+esc(b.p):""}${b.y?" · "+b.y:""}</small></span><span class="hint">${cnt(x)?"💬"+cnt(x):""}</span><button class="btn g" onclick="wr(${rg},${si},${k})">쓰기</button></div>`}).join("")}</div>${!all&&S.b.length>5?`<button class="rqm" onclick="rqMore(this,${S.b.length})">${S.b.length}권 모두 펼치기 ▼</button>`:""}</details>`).join("");
 }
 // 모바일: 분류 하나씩만 펼치고(아코디언), 모두 보기는 목록 안에서 스크롤
-function rqMore(b,n){const d=b.closest(".rq"),o=d.classList.toggle("all");b.textContent=o?"접기 ▲":n+"권 모두 보기 ▼";d.querySelector(".rbl").scrollTop=0;if(window.innerWidth<=640)window.scrollTo({top:d.getBoundingClientRect().top+window.scrollY-72,behavior:"smooth"})}
+function rqMore(b,n){const d=b.closest(".rq"),o=d.classList.toggle("all");b.textContent=o?"접기 ▲":n+"권 모두 펼치기 ▼";d.querySelector(".rbl").scrollTop=0;if(window.innerWidth<=640)window.scrollTo({top:d.getBoundingClientRect().top+window.scrollY-72,behavior:"smooth"})}
 let rqTap=0;document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("details.rq>summary"))rqTap=Date.now()},true);
 document.addEventListener("toggle",e=>{const d=e.target;if(window.innerWidth>640||!d.matches||!d.matches("details.rq")||!d.open||Date.now()-rqTap>800)return;document.querySelectorAll("details.rq[open]").forEach(x=>{if(x!==d)x.open=false});setTimeout(()=>window.scrollTo({top:d.getBoundingClientRect().top+window.scrollY-72,behavior:"smooth"}),30)},true);
 const pend=new Set(),chk=new Set();
