@@ -430,10 +430,10 @@ body.nolog header+div{display:none}
 /* 카드 높이 통일(cnEq) 때 짧은 카드는 상단 머리글 아래 내용을 세로 가운데로 + 우수 독후감마다 바탕색 구분(data-t, '실천' 카드는 같은 색) */
 .cnhb>div:first-child:not(.nc)>:first-child{margin-bottom:auto}.cnhb>div:first-child:not(.nc)>:last-child{margin-bottom:auto}
 .cnhb[data-t="1"]>div:first-child{background:#f4efe4!important}.cnhb[data-t="2"]>div:first-child{background:#e2edf7!important}.cnhb[data-t="3"]>div:first-child{background:#e3f1e3!important}.cnhb[data-t="4"]>div:first-child{background:#f7e5dc!important}.cnhb[data-t="5"]>div:first-child{background:#ebe4f5!important}.cnhb[data-t="6"]>div:first-child{background:#f6edcc!important}.cnhb[data-t="7"]>div:first-child{background:#dceeed!important}.cnhb[data-t="8"]>div:first-child{background:#f5e1ea!important}
-/* 카드뉴스 표지의 책 표지: 오른쪽 스탠드 불빛 아래 · 여러 권이면 부채꼴 */
-.nc-bk{position:absolute;z-index:2;right:10%;top:25%;width:33%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
-.nc-bk img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 16px 30px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.45);background:#e9e1d0}
-.nc-bk.m{right:5%;width:56%}.nc-bk.m img{width:46%;flex:0 0 46%;margin-left:-14%}.nc-bk.m img:first-child{margin-left:0;transform:rotate(-9deg) translateY(10px)}.nc-bk.m img:nth-child(2){position:relative;z-index:2}.nc-bk.m img:nth-child(3){transform:rotate(9deg) translateY(10px)}
+/* 카드뉴스 표지의 책 표지: 왼쪽 위(스탠드 불빛과 겹치지 않게) · 여러 권이면 부채꼴 */
+.nc-bkc{position:absolute;z-index:3;left:8%;top:12%;width:28%;display:flex;justify-content:flex-start;align-items:flex-end;pointer-events:none;transform:rotate(-2deg);transform-origin:bottom left}
+.nc-bkc img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 16px 30px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.45);background:#e9e1d0}
+.nc-bkc.m{left:5%;width:46%;transform:none}.nc-bkc.m img{width:46%;flex:0 0 46%;margin-left:-16%}.nc-bkc.m img:first-child{margin-left:0;transform:rotate(-8deg) translateY(8px)}.nc-bkc.m img:nth-child(2){position:relative;z-index:2;transform:translateY(-4px)}.nc-bkc.m img:nth-child(3){transform:rotate(8deg) translateY(8px)}
 /* ===== 우수 독후감 카드뉴스 새 디자인(.nc) — 카드 HTML은 직원 전용 DB, 모양은 여기서 ===== */
 .nc{position:relative;width:100%;aspect-ratio:4/5;display:flex;flex-direction:column;box-sizing:border-box;font-family:"Noto Sans KR",system-ui,sans-serif;color:#1f2430;word-break:keep-all;line-height:1.5;text-align:left}
 .nc *{box-sizing:border-box}.nc p{margin:0}.nc-cv,.nc-q{overflow:hidden}
@@ -1423,9 +1423,9 @@ const cnPer=id=>{const m=/^\d{4}-(\d\d)(\d\d)$/.exec(id||"");return m?(+m[1])+"~
 function cnCvSrc(S){if(CNCV[S.set_id])return CNCV[S.set_id];const F=FEATS.find(x=>x.per===cnPer(S.set_id)&&x.cover);if(F)return CNCV[S.set_id]=[F.cover];
   const L=CN_TEAM[S.set_id];if(!L)return null;try{const c=JSON.parse(localStorage.getItem("cncv:"+S.set_id)||"null");if(c&&c.length)return CNCV[S.set_id]=c}catch(e){}
   if(!S._cvq){S._cvq=1;Promise.all(L.map(q=>api("/api/books?q="+encodeURIComponent(q)).then(j=>{const b=((j&&j.books)||[]).find(x=>x.cover&&nz(x.title).includes(nz(q)))||((j&&j.books)||[])[0];return b&&b.cover}).catch(()=>null))).then(r=>{const c=r.filter(Boolean);if(!c.length)return;CNCV[S.set_id]=c;try{localStorage.setItem("cncv:"+S.set_id,JSON.stringify(c))}catch(e){}
-    document.querySelectorAll('.cnhb .nc-cv[data-set="'+S.set_id+'"]').forEach(el=>{if(!el.querySelector(".nc-bk"))el.querySelector(".nc-cvb").insertAdjacentHTML("beforebegin",cnBk(c))})})}
+    document.querySelectorAll('.cnhb .nc-cv[data-set="'+S.set_id+'"]').forEach(el=>{if(!el.querySelector(".nc-bkc"))el.querySelector(".nc-cvb").insertAdjacentHTML("beforebegin",cnBk(c))})})}
   return null}
-const cnBk=c=>`<div class="nc-bk${c.length>1?" m":""}">${c.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join("")}</div>`;
+const cnBk=c=>`<div class="nc-bkc${c.length>1?" m":""}">${c.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join("")}</div>`;
 function cnCv(S,ci,h){if(ci!==0||!h||!h.includes("nc-cv"))return h;const c=cnCvSrc(S);h=h.replace('class="nc nc-cv"','class="nc nc-cv" data-set="'+esc(S.set_id)+'"');return c?h.replace('<div class="nc-cvb">',cnBk(c)+'<div class="nc-cvb">'):h}
 const cnTone=S=>S._t||(S._t=(()=>{let g=0;return S.cards.map(c=>{const h=c.html||"";if(!h||h.slice(0,60).includes("nc-cv")||((h.match(/^\s*<div[^>]*>/)||[""])[0]).includes("background: rgb(47, 93, 58)"))return 0;if(h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160).includes("의 실천"))return g||(g=1);return ++g}).map(x=>x?(x-1)%8+1:0)})());
 function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCards,0);setTimeout(fitCards,600)}if(CN===null){setTimeout(loadCards,0);return '<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="hint">불러오는 중…</span></div><div class="sk sk-card"></div></div>'}
