@@ -1138,6 +1138,8 @@ function render(){const ui=(view==="feed"||view==="rank"||view==="req")?keepUI()
 function navHtml(){const L=view==="login"||view==="join";return NAME&&!L?'<button class="lo" onclick="logout()" aria-label="로그아웃">로그아웃</button>':isGuest()&&!L?'<button class="lo lin" onclick="toLogin()">🔑 로그인</button>':""}
 let LOCK="write";
 // 소개의 격월/연간 우수 메이트 버튼: 메이트 탭으로 가서 카드뉴스를 건너뛰고 해당 메이트 목록(#rkx)이 헤더 바로 아래 보이게(자료가 늦게 와 높이가 바뀌어도 다시 맞춤)
+// 서부 필독서 바로가기: 필독서 화면 맨 위의 '이달의 책'을 건너뛰고 서부 필독서 제목(분야 버튼)이 헤더 바로 아래 보이게
+function goReq(){go("req");const j=()=>{const e=document.querySelector(".rqh");if(e&&view==="req")scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:"instant"})};requestAnimationFrame(j);setTimeout(j,120)}
 function goMate(t){rtab=t;go("rank");const j=()=>{const e=document.getElementById("rkx");if(e&&view==="rank")scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:"instant"})};requestAnimationFrame(j);Promise.all([loadMates(),loadCards()]).then(()=>{setTimeout(j,60);setTimeout(j,700)})}
 function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();uiw()}scrollTo(0,0);const A=$("#app");A.classList.remove("vin");void A.offsetWidth;A.classList.add("vin")}
 const LOGIN_LOGO='<svg viewBox="0 0 410 480" aria-hidden="true"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg>';
@@ -1237,7 +1239,7 @@ const LOCKT={feed:["직원 독후감은 로그인 후 볼 수 있어요","서부
   write:["독후감 쓰기는 직원 전용이에요","로그인하면 책을 검색해 독후감과 카드뉴스를 올릴 수 있어요"],
   rank:["메이트는 직원 전용이에요","격월 우수 메이트와 연간 최우수 메이트는<br>로그인 후 볼 수 있어요"]};
 const lockBox=k=>{const t=LOCKT[k];return `<div class="lockb"><div class="lki">🔒</div><b>${t[0]}</b><p>${t[1]}</p><button class="btn${window.RC_AUTH?" kbtn2":""}" onclick="toLogin()">${window.RC_AUTH?KICON+"카카오로 로그인":"로그인"}</button></div>`};
-function lockV(){return `<div class="form lockw">${lockBox(LOCK)}<div class="lkgo"><button class="chip" onclick="go('feed')">🏠 추천 도서 보기</button><button class="chip" onclick="go('req')">📚 서부 필독서 보기</button></div></div>`}
+function lockV(){return `<div class="form lockw">${lockBox(LOCK)}<div class="lkgo"><button class="chip" onclick="go('feed')">🏠 추천 도서 보기</button><button class="chip" onclick="goReq()">📚 서부 필독서 보기</button></div></div>`}
 function loginForm(){return `
   <form class="lgf" onsubmit="return enter(event)" novalidate>
     <label for="ln">이름<span class="hint">피드와 메이트 순위에 표시돼요</span><input id="ln" value="${esc(NAME)}" maxlength="30" placeholder="예: 홍길동" autocomplete="name" enterkeyhint="next"></label>
@@ -1534,7 +1536,7 @@ function addTag(t){const e=$("#ft");if(!e.value.includes(t))e.value=(e.value.tri
 async function sb(best){
   const q=(($("#q")||$("#fb")||{}).value||"").trim(),el=$("#res");if(!best&&!q)return;el.innerHTML='<span class="hint">찾는 중…</span>';
   try{const j=await api("/api/books?"+(best?"best=1":"q="+encodeURIComponent(q)));R=j.books;
-    el.innerHTML=R.length?R.map((b,i)=>`<button class="bk" onclick="pick(${i})"><img src="${esc(b.cover)}" alt=""><span><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.publisher)} · ${esc(b.src)}</small></span></button>`).join(""):best?`<span class="hint">서점 베스트셀러 목록은 지금 제공되지 않아요. <a href="#" onclick="go('req');return false">📚 필독서에서 고르기</a>나 제목 검색을 이용해 주세요.</span>`:`<span class="hint">${j.keys.kakao||j.keys.aladin?"결과가 없어요.":"책 검색이 아직 연결되지 않았어요. 제목과 저자를 직접 입력해 주세요."}</span>`;
+    el.innerHTML=R.length?R.map((b,i)=>`<button class="bk" onclick="pick(${i})"><img src="${esc(b.cover)}" alt=""><span><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.publisher)} · ${esc(b.src)}</small></span></button>`).join(""):best?`<span class="hint">서점 베스트셀러 목록은 지금 제공되지 않아요. <a href="#" onclick="goReq();return false">📚 필독서에서 고르기</a>나 제목 검색을 이용해 주세요.</span>`:`<span class="hint">${j.keys.kakao||j.keys.aladin?"결과가 없어요.":"책 검색이 아직 연결되지 않았어요. 제목과 저자를 직접 입력해 주세요."}</span>`;
   }catch(e){if(e)el.innerHTML='<span class="hint">검색하지 못했어요.</span>'}
 }
 async function ss(){
@@ -1561,7 +1563,7 @@ function bsType(now){const q=(($("#fb")||{}).value||"").trim();bsQ=q;clearTimeou
   bsDraw(q,loc,true);
   bsT=setTimeout(async()=>{let s=[];try{const j=await api("/api/books?q="+encodeURIComponent(q));s=(j&&j.books)||[]}catch(e){}if(bsQ!==q)return;const seen=new Set(loc.map(b=>nz(b.title)));bsDraw(q,loc.concat(s.filter(b=>b&&b.title&&!seen.has(nz(b.title))).slice(0,8)),false)},now?0:380)}
 function bsHome(){const el=$("#res");if(!el)return;const F=FEATS.find(x=>!x.free);
-  el.innerHTML=`<div class="bsh"><span class="hint">빠른 선택</span>${F?`<button type="button" class="chip" onclick="bsFeat()">📌 이달의 책 · ${esc(F.title)}</button>`:""}<button type="button" class="chip" onclick="go('req')">📚 서부 필독서에서 고르기</button></div>`}
+  el.innerHTML=`<div class="bsh"><span class="hint">빠른 선택</span>${F?`<button type="button" class="chip" onclick="bsFeat()">📌 이달의 책 · ${esc(F.title)}</button>`:""}<button type="button" class="chip" onclick="goReq()">📚 서부 필독서에서 고르기</button></div>`}
 function bsFeat(){const F=FEATS.find(x=>!x.free);if(!F)return;R=[{title:F.title,author:F.author,publisher:F.pub,cover:F.cover,isbn:"",src:"이달의 책"}];pick(0)}
 function bsSel(){const el=$("#res");if(!el)return;const v=i=>(($("#"+i))||{}).value||"";
   el.innerHTML=`<div class="bss">${B.cover?`<img src="${esc(B.cover)}" alt="">`:'<span class="bsc">📖</span>'}<span><b>✓ ${esc(v("fb"))}</b><small>${esc([v("fa"),v("fp")].filter(Boolean).join(" · "))}</small></span><button type="button" onclick="bsReset()">다른 책</button></div>`}
