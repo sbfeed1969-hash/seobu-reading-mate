@@ -695,6 +695,13 @@ body.nolog{padding-left:0}
 .y27 .ym .ywr{width:42px;height:42px;font-size:18px}
 :is(.y27,.sitx) .sl .sbp{width:22px;height:22px;font-size:10px;left:calc(100% - 24px);top:calc(150cqw - 24px)}
 }
+/* 휴대폰: 위아래로 넘길 때 구역(2027 추천·상황별·혁신가·베스트, 필독서, 메이트 등)의 머리가 헤더 바로 아래에 딱 멈추게.
+   구역이 화면보다 길면 그 안에서는 자유롭게 스크롤되고, 맨 아래(푸터)까지 내려갈 수 있음 */
+@media (max-width:1023px){
+html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
+#app>*:not(.rqnav),#app>.mt>*,#rkx>*,.cnw>.cnl,#fl>.post{scroll-snap-align:start}
+.sbf{scroll-snap-align:end}
+}
 /* 이달의 책 지난 목록: 저자 없이 제목 한 줄 */
 .ft-rt{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}.ft-ra{max-width:none;font-size:16px;font-weight:700}
 /* 휴대폰: 이달의 책 + 지난 도서(1~2월까지)가 한 화면에 들어오게 촘촘히 */
