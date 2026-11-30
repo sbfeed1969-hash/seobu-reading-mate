@@ -707,6 +707,22 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .sbf{scroll-snap-align:end}
 #rkx{min-height:calc(100dvh - 110px)}
 }
+/* 도서명 검색 추천 목록 · 선택한 책 카드 */
+.bsw:empty{display:none}
+.bsl{display:grid;max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 10px 26px rgba(20,30,80,.12)}
+.bsi{display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;width:100%;color:var(--fg);cursor:pointer}
+.bsi:last-child{border-bottom:0}.bsi.on,.bsi:hover{background:var(--mb,#eef2ff)}
+.bsi img,.bsc{flex:0 0 34px;width:34px;height:50px;object-fit:cover;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:grid;place-items:center;background:var(--line);font-size:16px}
+.bsi>span{flex:1;min-width:0;display:grid;gap:2px}.bsi b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bsi small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsi mark{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px}
+.bsi em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:800;color:#4a6cf7;background:rgba(74,108,247,.1);border-radius:999px;padding:2px 7px}
+.bsm{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12.5px;color:var(--sub)}
+.bsp{flex:0 0 14px;height:14px;border-radius:50%;border:2px solid #c7d2fe;border-top-color:#4a6cf7;animation:bsp .7s linear infinite}@keyframes bsp{to{transform:rotate(360deg)}}
+.bsh{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.bsh .chip{font-size:12.5px}
+.bss{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(99,102,241,.10),rgba(0,201,183,.10));border:1px solid rgba(99,102,241,.25)}
+.bss img,.bss .bsc{flex:0 0 38px;width:38px;height:56px;object-fit:cover;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.bss>span{flex:1;min-width:0;display:grid;gap:2px}.bss b{font-size:14.5px;line-height:1.3;color:#2b63e8}.bss small{font-size:12px;color:var(--sub)}
+.bss button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-size:12.5px;font-weight:700;cursor:pointer}
 /* 독후감 양식(쓰기·피드 전문·PDF 공통): 파란 칸 = 항목명, 흰 칸 = 내용 — 종이 양식과 같은 표 모양 */
 .rf{padding:14px;gap:12px;--rfl:#1f2a44;--rfb:#b4c7e7;--rfh:#8eaadb}
 .rfg,.rft{display:grid;gap:1px;background:var(--rfl,#1f2a44);border:1.5px solid var(--rfl,#1f2a44);border-radius:10px;overflow:hidden}
@@ -1493,10 +1509,10 @@ function form(){const dept=window.MYDEPT||lsg("rcdept");
     ["직 급",`<input id="fpos" value="${esc(lsg("rcpos"))}" placeholder="예: 대리" maxlength="20">`],
     ["이 름",`<input id="fn" value="${esc(NAME||"")}" readonly>`],
     ["정리일",`<input id="fdt" value="${today()}" readonly>`],
-    ["도서명",`<span class="rfs"><input id="fb" maxlength="100" placeholder="책 제목 입력 후 🔍 검색" onkeydown="if(event.key==='Enter')sb()"><button type="button" onclick="sb()" aria-label="책 검색">🔍</button></span>`,1],
+    ["도서명",`<span class="rfs"><input id="fb" maxlength="100" placeholder="제목·저자를 입력하면 바로 찾아줘요" autocomplete="off" enterkeyhint="search" role="combobox" aria-controls="res" aria-autocomplete="list" oninput="bsType()" onkeydown="bsKey(event)" onfocus="if(!this.value)bsHome()"><button type="button" onclick="bsType(1)" aria-label="책 검색">🔍</button></span>`,1],
     ["저 자",`<input id="fa" maxlength="80">`],["출판사",`<input id="fp" maxlength="60">`],
     ["읽은 기간",`<input id="fper" value="${bimon()}" maxlength="40">`,1]])}
-    <div id="res" style="display:grid;gap:6px"></div><input type="hidden" id="fc" value="">
+    <div id="res" class="bsw" role="listbox" aria-label="책 검색 결과"></div><input type="hidden" id="fc" value="">
     <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s,h])=>`<label class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><textarea id="f_${k}" style="min-height:${h}px"></textarea></label>`).join("")}</div></section>
   <div class="wbar"><div style="flex:1"><div class="hint" id="wst">작성 진행도 0%</div><div class="wpb"><i id="wpi"></i></div></div><button class="btn dim" id="wsub" onclick="sub()">독후감 올리기</button></div>
   <div class="wadm"><span>관리자용 · 독후감 자료</span><button onclick="rcExport()">💾 백업 저장</button><label>📥 백업 합치기<input type="file" accept=".json" onchange="rcImport(this)" hidden></label></div>
@@ -1507,6 +1523,7 @@ function uiw(){
   const g=i=>$("#"+i),v=i=>((g(i)||{}).value||"").trim(),tt=v("fb");
   // 도서명이 필독서·이달의 책에 있으면 저자·출판사를 자동으로 채움(비어 있을 때만)
   if(tt){const F=FEATS.find(x=>x.title===tt),m=META[tt];const au=F?F.author:m&&m[0],pu=F?F.pub:m&&m[1];if(au&&g("fa")&&!v("fa"))g("fa").value=au;if(pu&&g("fp")&&!v("fp"))g("fp").value=pu}
+  const rs=$("#res");if(rs&&!rs.innerHTML&&document.activeElement!==g("fb")){if(tt)bsSel();else bsHome()}
   const n=FMS.filter(([k])=>v("f_"+k)).length,pct=Math.round(((tt?1:0)+n)/7*100);
   const pi=$("#wpi");if(pi)pi.style.width=pct+"%";
   const st=$("#wst");if(st)st.textContent="작성 진행도 "+pct+"%"+(pct>=70?" · 올릴 준비가 됐어요!":"");
@@ -1530,8 +1547,31 @@ function cr(){
   R=REC.map(r=>({title:r[0],author:r[1],publisher:r[2],cover:BIMG[r[3]]||"",isbn:"",desc:"",src:"CEO 추천"}));
   $("#res").innerHTML=R.map((b,i)=>`<button class="bk" onclick="pick(${i})">${b.cover?`<img src="${b.cover}" alt="">`:`<span style="width:40px;height:58px;display:flex;align-items:center;justify-content:center;background:var(--line);border-radius:4px;font-size:20px;flex:0 0 auto">👔</span>`}<span><b>${esc(b.title)}</b><br><small>${esc(b.author)} · ${esc(b.publisher)}</small></span></button>`).join("");
 }
-function pick(i){const b=R[i];B.cover=b.cover;B.isbn=b.isbn;$("#fb").value=b.title;$("#fa").value=b.author;if($("#fp"))$("#fp").value=b.publisher||"";if($("#cv"))$("#cv").innerHTML="✅ 표지가 선택됐어요"+(b.desc?`<div class="body" style="margin:8px 0;color:var(--fg)"><b>책 소개 (${esc(b.src)} · 참고용, 저장되지 않아요)</b>
-${esc(b.desc)}</div>`:"");$("#res").innerHTML="";uiw()}
+// 도서명 검색: 입력하는 대로 바로 추천(앱의 이달의 책·서부 필독서는 즉시, 서점 검색은 입력을 잠깐 멈추면) · ↑↓·Enter로 고르기 · Esc로 닫기
+let BSC=null,bsT=0,bsI=-1,bsQ="";
+const bsCat=()=>BSC||(BSC=(()=>{const m=new Map(),add=(t,a,p,c,src)=>{const k=nz(t);if(t&&!m.has(k))m.set(k,{title:t,author:a||"",publisher:p||"",cover:c||"",isbn:"",src})};FEATS.forEach(F=>{if(!F.free)add(F.title,F.author,F.pub,F.cover,"이달의 책")});Object.keys(BOOKS).forEach(i=>{const b=BOOKS[i];add(b.t,b.a,b.p,BIMG[i],"서부 필독서")});return [...m.values()]})());
+const bsHl=(s,q)=>{s=String(s||"");const i=s.toLowerCase().indexOf(q.toLowerCase());return !q||i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))};
+function bsDraw(q,list,loading){const el=$("#res");if(!el)return;R=list;bsI=list.length?0:-1;
+  el.innerHTML=list.length||loading?`<div class="bsl">${list.map((b,i)=>`<button type="button" role="option" class="bsi${i===bsI?" on":""}" onmousedown="event.preventDefault()" onclick="pick(${i})">${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:'<span class="bsc">📖</span>'}<span><b>${bsHl(b.title,q)}</b><small>${bsHl([b.author,b.publisher].filter(Boolean).join(" · "),q)}</small></span>${b.src?`<em>${esc(b.src)}</em>`:""}</button>`).join("")}${loading?'<div class="bsm"><i class="bsp"></i>서점에서 더 찾는 중…</div>':""}</div>`
+    :'<div class="bsm">🔎 찾는 책이 없어요 · 제목·저자·출판사를 직접 입력해도 괜찮아요</div>'}
+function bsType(now){const q=(($("#fb")||{}).value||"").trim();bsQ=q;clearTimeout(bsT);if(B.pk&&!now){B.pk=0;B.cover="";B.isbn="";["fa","fp"].forEach(i=>{const e=$("#"+i);if(e)e.value=""})}
+  if(!q){bsHome();uiw();return}
+  const n=nz(q),loc=bsCat().filter(b=>nz(b.title+" "+b.author).includes(n)).slice(0,5);
+  if(q.length<2&&!now){bsDraw(q,loc,false);return}
+  bsDraw(q,loc,true);
+  bsT=setTimeout(async()=>{let s=[];try{const j=await api("/api/books?q="+encodeURIComponent(q));s=(j&&j.books)||[]}catch(e){}if(bsQ!==q)return;const seen=new Set(loc.map(b=>nz(b.title)));bsDraw(q,loc.concat(s.filter(b=>b&&b.title&&!seen.has(nz(b.title))).slice(0,8)),false)},now?0:380)}
+function bsHome(){const el=$("#res");if(!el)return;const F=FEATS.find(x=>!x.free);
+  el.innerHTML=`<div class="bsh"><span class="hint">빠른 선택</span>${F?`<button type="button" class="chip" onclick="bsFeat()">📌 이달의 책 · ${esc(F.title)}</button>`:""}<button type="button" class="chip" onclick="go('req')">📚 서부 필독서에서 고르기</button></div>`}
+function bsFeat(){const F=FEATS.find(x=>!x.free);if(!F)return;R=[{title:F.title,author:F.author,publisher:F.pub,cover:F.cover,isbn:"",src:"이달의 책"}];pick(0)}
+function bsSel(){const el=$("#res");if(!el)return;const v=i=>(($("#"+i))||{}).value||"";
+  el.innerHTML=`<div class="bss">${B.cover?`<img src="${esc(B.cover)}" alt="">`:'<span class="bsc">📖</span>'}<span><b>✓ ${esc(v("fb"))}</b><small>${esc([v("fa"),v("fp")].filter(Boolean).join(" · "))}</small></span><button type="button" onclick="bsReset()">다른 책</button></div>`}
+function bsReset(){B.cover="";B.isbn="";["fb","fa","fp"].forEach(i=>{const e=$("#"+i);if(e)e.value=""});bsHome();uiw();saveDraft();const e=$("#fb");if(e)e.focus()}
+function bsKey(e){const items=[...document.querySelectorAll("#res .bsi")];
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!items.length)return;e.preventDefault();bsI=(bsI+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((x,i)=>x.classList.toggle("on",i===bsI));items[bsI].scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();if(items.length&&bsI>=0)pick(bsI);else bsType(1)}
+  else if(e.key==="Escape"){const el=$("#res");if(el)el.innerHTML=""}}
+function pick(i){const b=R[i];B.pk=1;B.cover=b.cover;B.isbn=b.isbn;$("#fb").value=b.title;$("#fa").value=b.author;if($("#fp"))$("#fp").value=b.publisher||"";if($("#cv"))$("#cv").innerHTML="✅ 표지가 선택됐어요"+(b.desc?`<div class="body" style="margin:8px 0;color:var(--fg)"><b>책 소개 (${esc(b.src)} · 참고용, 저장되지 않아요)</b>
+${esc(b.desc)}</div>`:"");bsSel();uiw();saveDraft()}
 function addc(){const d=$("#cd");if(d.children.length<6){const t=document.createElement("textarea");t.placeholder="적용점";d.appendChild(t)}}
 async function sub(){
   const v=i=>((($("#"+i))||{}).value||"").trim(),book=v("fb"),F={dept:v("fd"),pos:v("fpos"),name:NAME,period:v("fper"),date:today(),publisher:v("fp")};FMS.forEach(([k])=>F[k]=v("f_"+k));
