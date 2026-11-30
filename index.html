@@ -1343,8 +1343,8 @@ function fitCards(){const tb=document.querySelector(".tabbar"),hd=document.query
 addEventListener("resize",()=>{if(document.querySelector(".cnw .cnh"))fitCards();const v=document.querySelector(".cnv:not(.pdv)");if(v)cnEq(v)});
 // 카드뉴스 세트 안 카드 높이 통일: 가장 긴 카드에 맞추고, 짧은 카드는 내용을 세로 가운데로
 function cnEq(root){const rs=[...root.querySelectorAll(".cnhb")].map(b=>b.firstElementChild).filter(Boolean);rs.forEach(r=>{r.style.minHeight=""});let m=0;rs.forEach(r=>{m=Math.max(m,r.offsetHeight)});if(m)rs.forEach(r=>{r.style.minHeight=m+"px"})}
-// 우수 독후감마다 바탕색 번호(표지·마무리 카드는 0): '○○의 실천' 카드는 앞 카드와 같은 색
-const cnTone=S=>S._t||(S._t=(()=>{let g=0;return S.cards.map(c=>{const h=c.html||"";if(!h||h.slice(0,60).includes("nc-cv")||h.slice(0,500).includes("rgb(47, 93, 58)"))return 0;if(h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160).includes("의 실천"))return g||(g=1);return ++g}).map(x=>x?(x-1)%8+1:0)})());
+// 우수 독후감마다 바탕색 번호(표지·마무리 카드는 0): '○○의 실천' 카드는 앞 카드와 같은 색 · 마무리 카드는 맨 바깥 상자의 초록 바탕으로 판별(본문 초록 글자색과 헷갈리지 않게)
+const cnTone=S=>S._t||(S._t=(()=>{let g=0;return S.cards.map(c=>{const h=c.html||"";if(!h||h.slice(0,60).includes("nc-cv")||((h.match(/^\s*<div[^>]*>/)||[""])[0]).includes("background: rgb(47, 93, 58)"))return 0;if(h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160).includes("의 실천"))return g||(g=1);return ++g}).map(x=>x?(x-1)%8+1:0)})());
 function cnSec(){if(!NAME)return "";if(CN&&CN.length){cnFont();setTimeout(fitCards,0);setTimeout(fitCards,600)}if(CN===null){setTimeout(loadCards,0);return '<div class="sitw cnw"><div class="sith"><b>🏆 우수 독후감 카드뉴스</b><span class="hint">불러오는 중…</span></div><div class="sk sk-card"></div></div>'}
   if(!CN.length)return '<div class="cnw"></div>';
   // 최신 카드뉴스 1세트는 넘겨보기, 그 아래에 전체 목록(카드뉴스 보기 · 독후감 모음 PDF 바로보기)
