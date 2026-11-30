@@ -673,6 +673,17 @@ body.nolog{padding-left:0}
 }
 @media (min-width:1024px){.isl{flex:0 0 calc(50% - 5px)}}
 @media (min-width:1400px){#fl{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{max-width:1360px}.sl,.isl{flex:0 0 calc(33.333% - 7px)}}
+/* 이달의 책 지난 목록: 저자 없이 제목 한 줄 */
+.ft-rt{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}.ft-ra{max-width:none;font-size:16px;font-weight:700}
+/* 휴대폰: 이달의 책 + 지난 도서(1~2월까지)가 한 화면에 들어오게 촘촘히 */
+@media (max-width:1023px){
+.ftd2{margin:10px 12px;padding:14px 14px 12px;gap:10px;border-radius:20px}
+.ft-cur{gap:8px}
+.ft-main{gap:14px;align-items:center}.ft-main img{width:84px!important}.ft-cv span{font-size:9.5px;padding:2px 6px;bottom:4px}
+.ft-info{gap:5px}.ft-info dt{font-size:10.5px}.ft-info dd{font-size:13.5px;line-height:1.35}.ft-info dd b{font-size:15.5px}.ft-info dd span{font-size:11.5px;margin-top:1px}
+.ft-act2 .ft-b,.ft-act2 .ft-w{min-height:40px!important;padding:8px!important;font-size:14px!important;border-radius:12px}
+.ft-row{padding:9px 12px;border-radius:12px;gap:10px}.ft-row .ft-per{min-width:50px}.ft-rt{font-size:13.5px}
+}
 html.splashing,html.splashing body{background:#101f57!important}html.splashing body>*:not(#splash){visibility:hidden}
 </style><script>/* 앱으로 열 때 시작 화면 전까지 흰 화면이 번쩍이지 않게 */try{var q=location.search.indexOf("splash")>-1,s=(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)&&sessionStorage.getItem("spl")!=="1";if(q||s)document.documentElement.classList.add("splashing")}catch(e){}</script></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A3190"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="lgA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00c9b7"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fc1ff"/><stop offset="1" stop-color="#4a84f0"/></linearGradient></defs></svg><div class="wrap"><header><h1 class="wm" role="link" tabindex="0" aria-label="소개 페이지로 이동" onclick="if(NAME)go('intro')" onkeydown="if(event.key==='Enter'&&NAME)go('intro')"><span class="lg"><svg viewBox="0 0 410 480" role="img" aria-label="서부 리딩 메이트 로고"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg></span><span class="wt"><span class="w1">서부</span><b>리딩 메이트</b></span></h1><div id="nav"></div></header><div hidden></div><main id="app"></main><footer class="sbf"><div><b>관리자</b><span class="sp">|</span><a href="mailto:admin@sbfeed.co.kr" class="nl">admin@sbfeed.co.kr</a></div><div>Copyright © 2026 sbfeed.co.kr. All Rights Reserved.</div><div><a onclick="flink('terms')">이용약관</a><span class="sp">|</span><a onclick="flink('privacy')">개인정보처리방침</a><span class="sp">|</span><a onclick="flink('loc')">위치기반서비스이용약관</a></div></footer><button id="top" aria-label="맨 위로" onclick="scrollTo({top:0,behavior:'smooth'})">⌃</button></div>
 <nav class="tabbar" id="tabbar"></nav>
@@ -1191,7 +1202,7 @@ function ftCard(F,i){
 function featured(){
   return `<div class="ftd2"><div class="ft-tag">📌 이달의 책 <span>2026 · 두 달에 한 권</span></div>`+FEATS.map((F,i)=>i===ftOpen
     ?`<div class="ft-cur"><div class="ft-per">${esc(F.per)}${i===0?' <b>NOW</b>':""}</div>${ftCard(F,i)}</div>`
-    :`<button class="ft-row" onclick="ftOpen=${i};render()"><span class="ft-per">${esc(F.per)}</span><span class="ft-rt">${esc(F.title)}</span><span class="ft-ra">${esc(F.author.includes("·")?F.author.split("·")[0].trim()+" 외":F.author)} ›</span></button>`).join("")+`</div>`;
+    :`<button class="ft-row" onclick="ftOpen=${i};render()"><span class="ft-per">${esc(F.per)}</span><span class="ft-rt">${esc(F.title)}</span><span class="ft-ra" aria-hidden="true">›</span></button>`).join("")+`</div>`;
 }
 // 상황별 책 추천: [질문, [책 제목 9권]] — 카드를 늘리려면 아래에 같은 형식으로 추가하세요
 const SIT=[
