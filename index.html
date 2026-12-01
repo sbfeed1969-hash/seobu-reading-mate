@@ -882,6 +882,9 @@ window.fetch=async(url,o={})=>{const p=new URL(url,location.href).pathname;if(!p
     if(p==="/api/pdf")return ok({b64:await rpc("rc_pdf",{p_code:code,p_set:b.set})}); // 독후감 모음 PDF(직원 전용)
     if(p==="/api/file"){const s=String(b.b64||""),N=900000,ch=[];for(let k=0;k<s.length;k+=N)ch.push(s.slice(k,k+N));if(!ch.length)ch.push("");const id=await rpc("rc_file_put",{p_code:code,p_uid:me,p_name:b.name,p_mime:b.mime,p_size:b.size,p_b64:ch[0]});for(const c of ch.slice(1))await rpc("rc_file_add",{p_code:code,p_uid:me,p_id:id,p_b64:c});return ok({id})} // 독후감 첨부파일(직원 전용 · 조각으로 나눠 올림)
     if(p==="/api/fileget")return ok(await rpc("rc_file_get",{p_code:code,p_id:b.id})); // 첨부파일 받기(직원 전용)
+    if(p==="/api/wish")return ok(await rpc("rc_wish_list",{p_code:code})); // 찜 목록(카카오 로그인 직원 본인)
+    if(p==="/api/wishadd"){await rpc("rc_wish_add",{p_code:code,p_item:b.item});return ok({})}
+    if(p==="/api/wishdel"){await rpc("rc_wish_del",{p_code:code,p_title:b.t});return ok({})}
     if(p==="/api/mates")return ok(await rpc("rc_mates_list",{p_code:code})); // 우수·최우수 메이트 집계(직원 전용)
     if(p==="/api/saseo")return ok({books:[],keys:{saseo:false}});
     if(p==="/api/meta")return ok({});
@@ -1203,23 +1206,29 @@ const wGet=()=>{try{return JSON.parse(localStorage.getItem("rcwish")||"[]")}catc
 const wSet=L=>{try{localStorage.setItem("rcwish",JSON.stringify(L))}catch(e){}};
 const wImg=w=>{if(w.img)return w.img;let s="";try{s=y27img(w.t)||""}catch(e){}if(s)return s;const b=[...document.querySelectorAll(".wsh")].find(x=>nz(x.dataset.w)===nz(w.t)),c=b&&(b.closest(".sbw,.rb,li")||b.parentNode),im=c&&c.querySelector("img");return im?im.getAttribute("src"):""};
 const wHas=x=>wGet().some(w=>nz(w.t)===nz(x));
-function wBtn(){const n=wGet().length;return `<button class="lo wbt" onclick="wOpen()" aria-label="찜한 책 ${n}권 보기">🛒 찜${n?`<b>${n}</b>`:""}</button>`}
+// 카카오 로그인 직원은 계정(서버)에 저장 → 어느 기기에서나 같은 목록. 둘러보기·코드 로그인은 이 기기에만.
+const wSrv=()=>!!(NAME&&!isGuest()&&window.KAKAO);let wPulled=0;
+function wApi(p,b){if(!wSrv())return;api(p,b).catch(()=>{})}
+async function wPull(){if(!wSrv())return;try{const S=await api("/api/wish");if(!Array.isArray(S))return;const L=wGet(),has=new Set(S.map(w=>nz(w.t)));
+  for(const w of L)if(!has.has(nz(w.t))){await api("/api/wishadd",{item:w}).catch(()=>{});S.push(w)}
+  S.sort((a,b)=>(b.at||0)-(a.at||0));wSet(S);wSync();wDraw()}catch(e){wPulled=0}}
+function wBtn(){if(!wPulled&&wSrv()){wPulled=1;setTimeout(wPull,0)}const n=wGet().length;return `<button class="lo wbt" onclick="wOpen()" aria-label="찜한 책 ${n}권 보기">🛒 찜${n?`<b>${n}</b>`:""}</button>`}
 function wHeart(x,k){const on=wHas(x);return `<button type="button" class="wsh wsh-${k}${k==="s"?" sbp":""}${on?" on":""}" data-w="${esc(x)}" onclick="wTog(this,event)" aria-pressed="${on}" aria-label="${esc(x)} 찜하기" title="찜하기">${on?"♥":"♡"}</button>`}
 function wToast(m){let e=document.getElementById("wtoast");if(!e){e=document.createElement("div");e.id="wtoast";document.body.appendChild(e)}e.textContent=m;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)}
 function wSync(){const L=wGet();document.querySelectorAll(".wsh").forEach(b=>{const on=L.some(w=>nz(w.t)===nz(b.dataset.w));b.classList.toggle("on",on);b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",on)});const n=$("#nav");if(n)n.innerHTML=navHtml()}
 function wTog(b,e){if(e){e.preventDefault();e.stopPropagation()}const x=b.dataset.w;let L=wGet();
-  if(L.some(w=>nz(w.t)===nz(x))){L=L.filter(w=>nz(w.t)!==nz(x));wSet(L);wToast("찜을 뺐어요")}
+  if(L.some(w=>nz(w.t)===nz(x))){const gone=L.filter(w=>nz(w.t)===nz(x));L=L.filter(w=>nz(w.t)!==nz(x));wSet(L);gone.forEach(w=>wApi("/api/wishdel",{t:w.t}));wToast("찜을 뺐어요")}
   else{const c=b.closest(".sbw,.rb,li")||b.parentNode,im=c.querySelector("img"),a=c.querySelector("a[href]"),au=c.querySelector("small");
-    const sr=im?im.getAttribute("src")||"":"";L.unshift({t:x,img:sr.startsWith("data:")?"":sr,u:a?a.href:"",a:au?au.textContent.split(" · ")[0]:"",at:Date.now()});wSet(L);wToast("🛒 찜했어요 · 위 '찜'에서 볼 수 있어요")}
+    const sr=im?im.getAttribute("src")||"":"";const it={t:x,img:sr.startsWith("data:")?"":sr,u:a?a.href:"",a:au?au.textContent.split(" · ")[0]:"",at:Date.now()};L.unshift(it);wSet(L);wApi("/api/wishadd",{item:it});wToast("🛒 찜했어요 · 위 '찜'에서 볼 수 있어요")}
   wSync();const m=document.getElementById("wsm");if(m)wDraw()}
 function wDraw(){const m=document.getElementById("wsm");if(!m)return;const L=wGet();
   m.querySelector(".wsl").innerHTML=L.length?L.map((w,i)=>`<li>${w.u?`<a class="wsc" href="${esc(w.u)}" target="_blank" rel="noopener">`:'<span class="wsc">'}${wImg(w)?`<img src="${esc(wImg(w))}" alt="">`:`<i>${esc(w.t.slice(0,6))}</i>`}${w.u?"</a>":"</span>"}<div><b>${esc(w.t)}</b><small>${w.a?esc(w.a)+" · ":""}${new Date(w.at).toLocaleDateString("ko-KR")} 담음</small><span class="wsa">${w.u?`<a href="${esc(w.u)}" target="_blank" rel="noopener">책 소개</a>`:""}<button type="button" onclick="wWr(${i})">✍️ 독후감 쓰기</button></span></div><button type="button" class="wsx" onclick="wDel(${i})" aria-label="${esc(w.t)} 찜 빼기">✕</button></li>`).join(""):'<li class="wse">아직 담은 책이 없어요.<br>책 표지나 목록의 <b>♡</b>를 누르면 여기에 담겨요.</li>';
-  m.querySelector(".wsh2 small").textContent=L.length?L.length+"권":""}
-function wDel(i){const L=wGet();L.splice(i,1);wSet(L);wSync();wDraw()}
+  m.querySelector(".wsh2 small").textContent=L.length?L.length+"권":"";const v=m.querySelector(".wsv");if(v)v.textContent=wSrv()?"내 계정에 저장돼 어느 기기에서나 보여요":"이 기기에만 저장돼요 · 로그인하면 계정에 저장돼요"}
+function wDel(i){const L=wGet(),g=L.splice(i,1)[0];if(g)wApi("/api/wishdel",{t:g.t});wSet(L);wSync();wDraw()}
 let wShut=null;
 function wOpen(){if(document.getElementById("wsm"))return;const m=document.createElement("div");m.id="wsm";m.setAttribute("role","dialog");m.setAttribute("aria-label","찜한 책");
-  m.innerHTML='<div class="wsp"><div class="wsh2"><b>🛒 찜한 책 <small></small></b><button type="button" class="wsq" onclick="wClose()" aria-label="닫기">닫기</button></div><p class="hint">읽고 싶은 책을 담아두고, 읽은 뒤 바로 독후감을 쓸 수 있어요 · 이 기기에 저장돼요</p><ul class="wsl"></ul></div>';
-  m.addEventListener("click",e=>{if(e.target===m)wClose()});document.body.appendChild(m);document.body.classList.add("wsopen");wDraw();
+  m.innerHTML='<div class="wsp"><div class="wsh2"><b>🛒 찜한 책 <small></small></b><button type="button" class="wsq" onclick="wClose()" aria-label="닫기">닫기</button></div><p class="hint">읽고 싶은 책을 담아두고, 읽은 뒤 바로 독후감을 쓸 수 있어요 · <span class="wsv"></span></p><ul class="wsl"></ul></div>';
+  m.addEventListener("click",e=>{if(e.target===m)wClose()});document.body.appendChild(m);document.body.classList.add("wsopen");wDraw();if(wSrv())wPull();
   const kd=e=>{if(e.key==="Escape")wClose()};addEventListener("keydown",kd);
   wShut=cnvBack(()=>{removeEventListener("keydown",kd);m.remove();document.body.classList.remove("wsopen");wShut=null})}
 function wClose(){if(wShut)wShut()}
@@ -1256,7 +1265,7 @@ function installGuide(){
    +'<p class="lgd">크롬 등 다른 브라우저라면 메뉴(⋯)에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 찾아 주세요.</p></div></div>';
   m.style.display="flex";document.body.style.overflow="hidden";
 }
-function logout(quiet){if(!quiet&&!confirm("로그아웃할까요?\n이 기기에 저장된 로그인 정보가 지워져요."))return;
+function logout(quiet){if(!quiet&&!confirm("로그아웃할까요?\n이 기기에 저장된 로그인 정보가 지워져요."))return;if(wSrv())try{localStorage.removeItem("rcwish")}catch(e){}wPulled=0;
   if(window.RC_AUTH)RC_AUTH.signOut();
   NAME="";CODE="";GUEST=false;KAKAO=false;JOIN=null;CN=null;MT=null;rp=0;try{localStorage.removeItem("n");localStorage.removeItem("c");localStorage.removeItem("g");localStorage.removeItem("rcdraft")}catch(e){}
   D={reviews:[],likes:[],comments:[]};open={};openC={};view="login";render();scrollTo(0,0);setTimeout(()=>{const i=$("#ln");if(i)i.focus()},50)}
