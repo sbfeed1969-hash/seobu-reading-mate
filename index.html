@@ -289,6 +289,17 @@ body.nolog header+div{display:none}
 .lgn{width:100%;max-width:420px!important;margin:0 auto!important;background:var(--panel);border-radius:24px;padding:30px 24px 24px!important;box-shadow:0 12px 40px rgba(20,30,80,.10);gap:20px!important}
 .lph{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-bottom:4px}.lgl{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#eef2ff,#e2e8ff);display:flex;align-items:center;justify-content:center;flex:0 0 auto}.lgl svg{width:32px;height:38px}
 .lph b{display:block;font-size:22px;font-weight:900;letter-spacing:-.5px;line-height:1.25}.lph em{font-style:normal;background:linear-gradient(90deg,#00b8a9,#3b5bff 55%,#7c4dff);-webkit-background-clip:text;background-clip:text;color:transparent}.lph span{font-size:13px;color:var(--sub)}
+/* 로그인 첫 화면(모바일·태블릿): 위 헤더 로고 중복 없애고, 은은한 배경 + 밝은 바닥글로 하나의 분위기 */
+@media (max-width:1023px){
+  body.nolog header{display:none}
+  body.nolog{background:radial-gradient(110% 55% at 50% 0%,rgba(59,91,255,.12),transparent 62%),radial-gradient(80% 45% at 100% 100%,rgba(0,184,169,.10),transparent 60%),var(--bg);background-attachment:fixed}
+  body.nolog .lgw{min-height:calc(100dvh - 96px);padding:32px 18px 8px}
+  body.nolog .lgn{padding:36px 24px 26px!important;box-shadow:0 18px 50px rgba(30,50,140,.10);border:1px solid rgba(59,91,255,.08)}
+  body.nolog .lph{gap:14px}body.nolog .lgl{width:72px;height:72px;border-radius:22px;box-shadow:0 8px 22px rgba(59,91,255,.16)}body.nolog .lgl svg{width:40px;height:40px}
+  body.nolog .lph b{font-size:26px}body.nolog .lph span{font-size:13.5px;margin-top:4px;display:block}
+  body.nolog .sbf{background:transparent!important;margin:0 auto!important;padding:6px 16px calc(22px + env(safe-area-inset-bottom,0px))!important;color:var(--sub)!important;font-size:11.5px;line-height:1.9;border-radius:0}
+  body.nolog .sbf b,body.nolog .sbf a{color:var(--sub)!important}
+}
 .lgf{display:grid;gap:14px}.lgf label{display:grid;gap:6px;font-size:13px;font-weight:700}.lgf label .hint{font-weight:400}
 .lgf input{padding:13px 14px;font-size:16px}.lgf input:focus{outline:none;border-color:#6d7cf7;box-shadow:0 0 0 3px rgba(91,108,247,.18)}
 .pw{position:relative;display:block}.pw input{width:100%;padding-right:78px}
