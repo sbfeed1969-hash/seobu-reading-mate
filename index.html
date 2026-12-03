@@ -746,6 +746,32 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .wsx{flex:0 0 30px;height:30px;border-radius:50%;color:var(--sub);font-size:13px}
 .wse{justify-content:center;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.7;padding:28px 10px!important;border-style:dashed!important}
 body.wsopen{overflow:hidden}
+/* 소개 하단 바로가기 */
+.igo{display:grid;gap:14px;margin:22px 0 6px;min-width:0}
+.igh{display:grid;gap:4px;padding:0 4px}.igh small{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--fg)}.igh small i{font-style:normal;color:#8b7bff;margin-left:2px;font-size:10px;vertical-align:6px}
+.igh b{font-size:24px;line-height:1.3;font-weight:900;letter-spacing:-.5px}.igh span{font-size:13.5px;color:var(--sub)}
+.igs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,40%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 4px 6px;margin:0 -4px;scrollbar-width:none}.igs::-webkit-scrollbar{display:none}
+.igc{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:168px;padding:16px 16px 18px;border-radius:22px;color:#1d2340;transition:transform .15s}
+.igc:active{transform:scale(.97)}
+.igi{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:auto;box-shadow:0 3px 10px rgba(40,50,120,.08)}
+.igc small{font-size:13px;color:rgba(29,35,64,.6);font-weight:600;margin-top:14px}.igc b{font-size:16.5px;line-height:1.35;font-weight:800;letter-spacing:-.3px}
+.igc em{position:absolute;right:14px;top:14px;font-style:normal;font-size:20px;opacity:.35}
+.ig-a{background:#e4e3ff}.ig-b{background:#ffe3e0}.ig-c{background:#dcf5ec}.ig-d{background:#dceeff}
+@media(prefers-color-scheme:dark){.ig-a{background:#2d2b55}.ig-b{background:#4a2b30}.ig-c{background:#1f4038}.ig-d{background:#1f3550}.igc{color:#eef1ff}.igc small{color:rgba(238,241,255,.6)}.igi{background:rgba(255,255,255,.12)}}
+.igt{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-radius:999px;background:linear-gradient(90deg,#eceaff,#f3f1ff);min-width:0;width:100%}
+@media(prefers-color-scheme:dark){.igt{background:linear-gradient(90deg,#26244a,#2c2a52)}}
+.igtb{flex:0 0 auto;font-size:12px;font-weight:900;letter-spacing:.3px;background:linear-gradient(90deg,#3b5bff,#7c4dff);-webkit-background-clip:text;background-clip:text;color:transparent}.igtb i{font-style:normal;margin:0 2px;opacity:.6}
+.igtw{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.igtr{display:inline-flex;gap:36px;white-space:nowrap;animation:igmq 28s linear infinite;font-size:13.5px;color:var(--fg)}
+@keyframes igmq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.igtr{animation:none}}
+.igtp{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#262a3d;color:#9db0ff;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 12px rgba(30,40,90,.25),inset 0 0 0 4px #3a3f58}
+.igb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:22px 18px;border-radius:24px;background:radial-gradient(70% 90% at 100% 0%,rgba(124,77,255,.35),transparent 60%),#24346e;color:#fff;min-height:170px}
+.igb>div{flex:1;min-width:0;display:grid;gap:4px;position:relative;z-index:1}
+.igb small{font-size:12.5px;color:#a9b8ff;font-weight:700}.igb b{font-size:21px;line-height:1.3;font-weight:900;letter-spacing:-.4px}.igb span{font-size:13px;color:#cdd6ff}
+.igbb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.igbb button{height:34px;padding:0 13px;border-radius:999px;background:#fff;color:#24346e;font-size:12.5px;font-weight:800}.igbb .o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.igb img{flex:0 0 auto;width:78px;height:112px;object-fit:cover;border-radius:6px;transform:rotate(6deg);box-shadow:0 10px 24px rgba(0,0,0,.4);position:relative;z-index:1}
+.igb i{position:absolute;font-style:normal;color:#fff;opacity:.5}.igs1{right:110px;top:16px;font-size:12px}.igs2{right:22px;bottom:14px;font-size:9px}
 /* 독후감 모아 받기(zip) */
 .wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
 .wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
@@ -1147,6 +1173,15 @@ async function fillMeta(det){
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.rq")&&d.open)fillMeta(d)},true);
 function wr(g,s,k){const S=REQ[g].s[s],t=S.b[k];try{localStorage.removeItem("rcdraft")}catch(e){}go("write");B.cover=BIMG[S.ids[k]]||"";$("#fb").value=t;if(META[t])$("#fa").value=META[t][0];$("#fc").value=["Basic","신규입사자 필독서"].includes(REQ[g].g)?"자기계발":"경영/리더십";uiw()}
+// ===== 소개 하단 바로가기: 필독서·메이트·피드·쓰기로 넘어가는 카드 =====
+function introGo(){const F=(typeof FEATS!=="undefined"&&FEATS[0])||null,wn=(()=>{try{return wGet().length}catch(e){return 0}})();
+  const tk=[F?`📖 ${F.per} 이달의 책 · ${F.title}`:"",`🏅 2개월마다 우수 메이트 · 매년 최우수 1명`,`📚 2027 추천도서 35권, 한 달 3권씩 도전`,wn?`🛒 찜해 둔 책 ${wn}권이 기다려요`:`🛒 마음에 드는 책은 ♡로 찜해 두세요`].filter(Boolean);
+  const C=[["req","📚","서부 필독서","분야별 필독서<br>골라 읽어요","a"],["rank","🏅","메이트","우수 메이트<br>만나러 가요","b"],["feed","📰","피드","동료 독후감<br>구경해요","c"],["write","✍️","쓰기","오늘 읽은 책<br>기록해요","d"]];
+  return `<section class="igo"><div class="igh"><small>READING MATE PICKS<i>✦</i></small><b>오늘은 어디로<br>가볼까요?</b><span>책 고르기부터 기록까지, 한 번에</span></div>
+  <div class="igs">${C.map(([v,ic,k,tt,c])=>`<button type="button" class="igc ig-${c}" onclick="go('${v}');scrollTo(0,0)"><span class="igi">${ic}</span><small>${k}</small><b>${tt}</b><em>›</em></button>`).join("")}</div>
+  <button type="button" class="igt" onclick="go('feed');scrollTo(0,0)" aria-label="피드로 가기"><span class="igtb">READING<i>×</i>MATE</span><span class="igtw"><span class="igtr">${tk.concat(tk).map(x=>`<span>${esc(x)}</span>`).join("")}</span></span><span class="igtp">▶</span></button>
+  ${F?`<div class="igb"><div><small>${esc(F.per)} 이달의 책</small><b>${esc(F.title)}</b><span>${esc(F.author)} · ${esc(F.pub||"")}</span><div class="igbb"><button type="button" onclick="wrf(0)">✍️ 독후감 쓰기</button><button type="button" class="o" onclick="go('req');scrollTo(0,0)">필독서 더 보기</button></div></div>${F.cover?`<img src="${F.cover}" alt="">`:""}<i class="igs1">✦</i><i class="igs2">✦</i></div>`:""}
+</section>`}
 function intro(){
   const M=mates(im),Y=yearInfo(iy);
   return `<div class="mt">
@@ -1157,7 +1192,7 @@ function intro(){
     <div class="sup"><div class="k">지원1</div><h3>이름 옆 배지</h3><p>피드 이름 옆에 표시</p><div class="demo"><b>${esc(NAME||"나")}</b> <span class="bdg">${MEDAL}</span><span class="bdg">🏆</span><div class="hint" style="margin-top:6px">우수·최우수 메이트 · 1시간 전</div></div></div>
   <div class="sup"><div class="k">지원2</div><h3>연말 시상</h3><p>최우수 메이트 시상</p><div class="demo" style="font-size:52px">🏆</div></div>
   <div class="sup"><div class="k">지원3</div><h3>베스트 독후감</h3><p>매월 공감 1위 소개</p><div class="demo" style="font-size:52px">⭐</div></div>
-  </div>`;
+  </div>${introGo()}`;
 }
 function mates(off){
   const T=new Date(),n=new Date(T.getFullYear(),T.getMonth()+off,1),y=n.getFullYear(),m=n.getMonth();
@@ -1209,7 +1244,7 @@ const wSet=L=>{try{localStorage.setItem("rcwish",JSON.stringify(L))}catch(e){}};
 const wImg=w=>{if(w.img)return w.img;let s="";try{s=y27img(w.t)||""}catch(e){}if(s)return s;const b=[...document.querySelectorAll(".wsh")].find(x=>nz(x.dataset.w)===nz(w.t)),c=b&&(b.closest(".sbw,.rb,li")||b.parentNode),im=c&&c.querySelector("img");return im?im.getAttribute("src"):""};
 const wHas=x=>wGet().some(w=>nz(w.t)===nz(x));
 // 카카오 로그인 직원은 계정(서버)에 저장 → 어느 기기에서나 같은 목록. 둘러보기·코드 로그인은 이 기기에만.
-const wSrv=()=>!!(NAME&&!isGuest()&&window.KAKAO);let wPulled=0;
+const wSrv=()=>!!(NAME&&!isGuest()&&KAKAO);let wPulled=0;
 function wApi(p,b){if(!wSrv())return;api(p,b).catch(()=>{})}
 async function wPull(){if(!wSrv())return;try{const S=await api("/api/wish");if(!Array.isArray(S))return;const L=wGet(),has=new Set(S.map(w=>nz(w.t)));
   for(const w of L)if(!has.has(nz(w.t))){await api("/api/wishadd",{item:w}).catch(()=>{});S.push(w)}
