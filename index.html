@@ -835,10 +835,10 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 @media (hover:hover){.mxc:hover{border-color:#9fb6ff}.mxc.gold:hover{border-color:#e0a400}}
 /* 소개 첫 화면: 휴대폰에서 히어로+지원 카드가 한 화면에 */
 @media (max-width:640px){
-  .mt .hero{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"logo h" "logo big" "logo slg";column-gap:10px;align-content:center;align-items:center;justify-items:center;text-align:center;padding:20px 22px 22px!important}
+  .mt .hero{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"h h" "logo big" "slg slg";column-gap:8px;justify-content:center;align-content:center;align-items:center;justify-items:center;text-align:center;padding:18px 16px 20px!important}
   .mt .hero h2{grid-area:h;font-size:12.5px!important;margin:0 0 4px!important;opacity:.9}
-  .mt .hero .logo{grid-area:logo;margin:0!important;align-self:center;justify-self:start;width:auto!important;height:auto!important;line-height:0}.mt .hero .logo svg{width:50px!important;height:58px!important}
-  .mt .hero .big{grid-area:big;font-size:27px!important;line-height:1.15!important}.mt .hero .big br{display:none}
+  .mt .hero .logo{grid-area:logo;margin:0!important;align-self:center;justify-self:end;width:auto!important;height:auto!important;line-height:0}.mt .hero .logo svg{width:31px!important;height:36px!important}
+  .mt .hero .big{grid-area:big;justify-self:start;font-size:28px!important;line-height:1.15!important}.mt .hero .big br{display:none}
   .mt .hero .slg{grid-area:slg;margin:6px 0 0!important;font-size:10px!important;letter-spacing:3px!important}
   .mt .sec.imx{padding:16px 14px 14px!important}
   .mt .imx>.gt{font-size:19px!important;margin:0 0 2px!important}.mt .imx>p{font-size:12.5px;margin:0!important}
