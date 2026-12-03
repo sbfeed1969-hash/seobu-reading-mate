@@ -766,6 +766,14 @@ body.wsopen{overflow:hidden}
 @keyframes igmq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.igtr{animation:none}}
 .iga{display:grid;gap:8px;min-width:0}
+.igl{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 4px 4px;margin:0 -4px;scrollbar-width:none}.igl::-webkit-scrollbar{display:none}
+.igk{scroll-snap-align:start;display:grid;gap:3px;text-align:left;min-width:0}
+.igkt{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1d2340;box-shadow:0 3px 10px rgba(30,40,90,.12);outline:2px solid transparent;outline-offset:-2px;transition:outline-color .15s}
+.igkt img{width:100%;height:100%;object-fit:cover;display:block}
+.igkt i{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center}
+.igk.on .igkt{outline-color:#3b5bff}.igk.pl .igkt i{background:#3b5bff}
+.igk b{font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.igk small{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igk.on b{color:#3b5bff}
 .igv{border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 8px 22px rgba(30,40,90,.18)}.igv iframe{width:100%;height:100%;border:0;display:block}
 .igt.on .igtp{background:#3b5bff;color:#fff;box-shadow:0 4px 14px rgba(59,91,255,.45),inset 0 0 0 4px #5b78ff}.igt:not(.on) .igtr{animation-duration:36s}
 .igtp{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#262a3d;color:#9db0ff;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 12px rgba(30,40,90,.25),inset 0 0 0 4px #3a3f58}
@@ -1176,21 +1184,34 @@ async function fillMeta(det){
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.rq")&&d.open)fillMeta(d)},true);
 function wr(g,s,k){const S=REQ[g].s[s],t=S.b[k];try{localStorage.removeItem("rcdraft")}catch(e){}go("write");B.cover=BIMG[S.ids[k]]||"";$("#fb").value=t;if(META[t])$("#fa").value=META[t][0];$("#fc").value=["Basic","신규입사자 필독서"].includes(REQ[g].g)?"자기계발":"경영/리더십";uiw()}
-// 오디오북(유튜브 · 소유자 공개 퍼가기 허용 확인)
-const AUDIO={id:"eSmg6w0fFv0",t:"데일 카네기 《자기관리론》 오디오북",s:"자기계발 고전 · 현대지성"};
-let igOn=false;
+// 오디오북(현대지성 공식 유튜브 · 모두 퍼가기 허용 확인) — 목록을 바꾸려면 여기만 고치세요
+const AUDIOS=[
+ {id:"eSmg6w0fFv0",t:"자기관리론",s:"데일 카네기"},
+ {id:"cFclHBkdi30",t:"인생경영론",s:"데일 카네기"},
+ {id:"ymHPHycMQkE",t:"아웃풋X성과도감",s:"일잘러의 꿀팁"},
+ {id:"ALfNVsOlVB0",t:"부자의 조건",s:"브라이언 트레이시"},
+ {id:"qU4IFaCSs0M",t:"사람을 얻는 지혜",s:"발타자르 그라시안"},
+ {id:"M3u8sRb7Z_o",t:"회복탄력성의 뇌과학",s:"1부 · 무너지지 않는 사람들"},
+ {id:"xOAkmq6LHqI",t:"손자병법",s:"1부 · 이겨놓고 싸우는 지혜"},
+ {id:"E0xP6fajZuM",t:"자기 신뢰",s:"랄프 왈도 에머슨"},
+ {id:"tlVzfuN-c7k",t:"명상록",s:"마르쿠스 아우렐리우스"},
+ {id:"_IQvyxxoNgM",t:"인생의 짧음에 대하여",s:"세네카 · 1부"},
+ {id:"-ro1cM0WzQ4",t:"예민해서 힘들 땐 뇌과학",s:"마음 다스리기"},
+ {id:"D9ms5ToxNEo",t:"월든",s:"헨리 데이비드 소로"}];
+let igOn=false,igI=0;
+const igTx=A=>`<span>🎧 《${esc(A.t)}》 오디오북</span><span>${esc(A.s)} · 현대지성</span>`;
 function igCmd(fn){const f=document.querySelector("#igav iframe");if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:[]}),"*")}
-function igAudio(){const v=$("#igav"),p=$("#igap"),b=$("#igab");if(!v)return;
-  if(!v.firstChild){v.innerHTML=`<iframe src="https://www.youtube.com/embed/${AUDIO.id}?autoplay=1&playsinline=1&enablejsapi=1&rel=0" title="${esc(AUDIO.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;v.hidden=false;igOn=true}
-  else{igOn=!igOn;igCmd(igOn?"playVideo":"pauseVideo");v.hidden=false}
-  if(p)p.textContent=igOn?"❚❚":"▶";if(b){b.setAttribute("aria-pressed",igOn);b.classList.toggle("on",igOn)}}
+function igUi(){const p=$("#igap"),b=$("#igab"),r=$("#igtr");if(p)p.textContent=igOn?"❚❚":"▶";if(b){b.setAttribute("aria-pressed",igOn);b.classList.toggle("on",igOn)}if(r)r.innerHTML=igTx(AUDIOS[igI])+igTx(AUDIOS[igI]);document.querySelectorAll(".igk").forEach((k,i)=>{k.classList.toggle("on",i===igI);k.classList.toggle("pl",i===igI&&igOn)})}
+function igLoad(){const v=$("#igav");if(!v)return;const A=AUDIOS[igI];v.innerHTML=`<iframe src="https://www.youtube.com/embed/${A.id}?autoplay=1&playsinline=1&enablejsapi=1&rel=0" title="${esc(A.t)} 오디오북" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;v.hidden=false;igOn=true}
+function igAudio(){const v=$("#igav");if(!v)return;if(!v.firstChild)igLoad();else{igOn=!igOn;igCmd(igOn?"playVideo":"pauseVideo");v.hidden=false}igUi()}
+function igPick(i){if(i===igI&&$("#igav")&&$("#igav").firstChild){igAudio();return}igI=i;igLoad();igUi();const k=document.querySelectorAll(".igk")[i];if(k)k.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}
 // ===== 소개 하단 바로가기: 필독서·메이트·피드·쓰기로 넘어가는 카드 =====
-function introGo(){const F=(typeof FEATS!=="undefined"&&FEATS[0])||null,wn=(()=>{try{return wGet().length}catch(e){return 0}})();
+function introGo(){igOn=false;const F=(typeof FEATS!=="undefined"&&FEATS[0])||null,wn=(()=>{try{return wGet().length}catch(e){return 0}})();
   const tk=[F?`📖 ${F.per} 이달의 책 · ${F.title}`:"",`🏅 2개월마다 우수 메이트 · 매년 최우수 1명`,`📚 2027 추천도서 35권, 한 달 3권씩 도전`,wn?`🛒 찜해 둔 책 ${wn}권이 기다려요`:`🛒 마음에 드는 책은 ♡로 찜해 두세요`].filter(Boolean);
   const C=[["req","📚","서부 필독서","분야별 필독서<br>골라 읽어요","a"],["rank","🏅","메이트","우수 메이트<br>만나러 가요","b"],["feed","📰","피드","동료 독후감<br>구경해요","c"],["write","✍️","쓰기","오늘 읽은 책<br>기록해요","d"]];
   return `<section class="igo"><div class="igh"><small>READING MATE PICKS<i>✦</i></small><b>오늘은 어디로<br>가볼까요?</b><span>책 고르기부터 기록까지, 한 번에</span></div>
   <div class="igs">${C.map(([v,ic,k,tt,c])=>`<button type="button" class="igc ig-${c}" onclick="go('${v}');scrollTo(0,0)"><span class="igi">${ic}</span><small>${k}</small><b>${tt}</b><em>›</em></button>`).join("")}</div>
-  <div class="iga"><button type="button" class="igt" id="igab" onclick="igAudio()" aria-label="오디오북 듣기: ${esc(AUDIO.t)}" aria-pressed="false"><span class="igtb">🎧 AUDIOBOOK</span><span class="igtw"><span class="igtr">${[0,1].map(()=>`<span>${esc(AUDIO.t)}</span><span>${esc(AUDIO.s)}</span>`).join("")}</span></span><span class="igtp" id="igap">▶</span></button><div class="igv" id="igav" hidden></div></div>
+  <div class="iga"><button type="button" class="igt" id="igab" onclick="igAudio()" aria-label="오디오북 재생·멈춤" aria-pressed="false"><span class="igtb">🎧 AUDIOBOOK</span><span class="igtw"><span class="igtr" id="igtr">${igTx(AUDIOS[igI])+igTx(AUDIOS[igI])}</span></span><span class="igtp" id="igap">▶</span></button><div class="igv" id="igav" hidden></div><div class="igl" role="list" aria-label="오디오북 고르기">${AUDIOS.map((A,i)=>`<button type="button" role="listitem" class="igk${i===igI?" on":""}" onclick="igPick(${i})" aria-label="${esc(A.t)} 오디오북 듣기"><span class="igkt"><img src="https://i.ytimg.com/vi/${A.id}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i></span><b>${esc(A.t)}</b><small>${esc(A.s)}</small></button>`).join("")}</div></div>
   ${F?`<div class="igb"><div><small>${esc(F.per)} 이달의 책</small><b>${esc(F.title)}</b><span>${esc(F.author)} · ${esc(F.pub||"")}</span><div class="igbb"><button type="button" onclick="wrf(0)">✍️ 독후감 쓰기</button><button type="button" class="o" onclick="go('req');scrollTo(0,0)">필독서 더 보기</button></div></div>${F.cover?`<img src="${F.cover}" alt="">`:""}<i class="igs1">✦</i><i class="igs2">✦</i></div>`:""}
 </section>`}
 function intro(){
