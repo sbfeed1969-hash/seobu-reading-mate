@@ -796,6 +796,29 @@ body.wsopen{overflow:hidden}
   .igb{min-height:0;padding:14px 14px 15px;border-radius:20px;gap:10px}.igb>div{gap:2px}.igb small{font-size:11.5px}.igb b{font-size:17px}.igb span{font-size:12px}
   .igbb{margin-top:8px;gap:5px}.igbb button{height:30px;padding:0 11px;font-size:12px}.igb img{width:58px;height:84px}.igs1{right:84px;top:10px}
 }
+/* ===== 조작감(터치·클릭·키보드·모션) 공통 ===== */
+/* 탭 지연(더블탭 확대 대기) 없애고, 회색 탭 번쩍임 대신 눌림 피드백 */
+html{-webkit-tap-highlight-color:transparent}
+:where(a,button,summary,label,select,input,textarea,[role=button],[onclick]){touch-action:manipulation}
+:where(button,[role=button],summary,.btn,a.sb,a.rbc,a.ibc,a.ycv){transition:scale .12s ease,filter .12s ease}
+:where(button,[role=button],summary,a.sb,a.rbc,a.ibc,a.ycv):not(:disabled):active{scale:.96;filter:brightness(.93)}
+:where(.igc,.igk,.wbt,.lo,.fdb,.wsq,.chip,.gbtn):not(:disabled):active{scale:.97}
+/* 키보드로 이동할 때만 또렷한 포커스 테두리 (마우스·터치로 누를 땐 안 보임) */
+:where(a,button,summary,select,input,textarea,[role=button],[tabindex]):focus-visible{outline:2.5px solid #4c7dff;outline-offset:2px}
+:where(a,button,summary,[role=button],[tabindex]):focus:not(:focus-visible){outline:none}
+.lgf input:focus-visible,.lgf select:focus-visible{outline:2px solid #4c7dff;outline-offset:1px}
+/* 표지 위 작은 버튼(♡·✍️)은 보이는 크기는 그대로, 손가락이 닿는 영역만 넓게 */
+.sbp::after,.wsh-s::after{content:"";position:absolute;inset:-9px}
+/* 휴대폰 키보드가 올라오면 아래 탭바·맨위로 버튼을 숨겨 입력칸을 가리지 않게 */
+body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:none}
+/* 화면 전환은 짧고 가볍게 */
+#app.vin{animation-duration:.18s}
+/* 움직임 줄이기 설정을 켠 사람: 애니메이션·부드러운 스크롤 끔 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto!important}
+  :where(button,[role=button],summary,a):active{scale:none!important}
+}
 /* 독후감 모아 받기(zip) */
 .wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
 .wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
@@ -1006,9 +1029,10 @@ function flink(k){
   let m=document.getElementById("lgm");
   if(!m){m=document.createElement("div");m.id="lgm";m.className="lgm";m.onclick=e=>{if(e.target===m)closeLegal()};document.body.appendChild(m)}
   m.innerHTML='<div class="lgb" role="dialog" aria-modal="true"><div class="lgh"><b>'+d.t+'</b><button onclick="closeLegal()" aria-label="닫기">✕</button></div><div class="lgc">'+d.h+'</div></div>';
-  m.style.display="flex";document.body.style.overflow="hidden";
+  m.style.display="flex";document.body.style.overflow="hidden";window._lgFrom=document.activeElement;{const cb=m.querySelector(".lgh button");if(cb)cb.focus({preventScroll:true})}
 }
-function closeLegal(){const m=document.getElementById("lgm");if(m)m.style.display="none";document.body.style.overflow=""}
+function closeLegal(){const m=document.getElementById("lgm");if(m)m.style.display="none";document.body.style.overflow="";const p=window._lgFrom;window._lgFrom=null;try{p&&p.isConnected&&p.focus({preventScroll:true})}catch(e){}}
+addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("lgm");if(m&&m.style.display==="flex")closeLegal()}});
 function cnav(b,d){const c=b.closest(".sitw").querySelector(".sitc");c.scrollBy({left:d*c.clientWidth*0.9,behavior:"smooth"})}
 function jumpTo(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
 let doneId="";
@@ -1263,6 +1287,21 @@ let GUEST=(()=>{try{return localStorage.getItem("g")==="1"}catch(e){return false
 const isGuest=()=>GUEST&&!NAME;
 // 새로고침·재실행하면 항상 첫 페이지(소개) 맨 위에서 시작: 브라우저의 "이전 스크롤 위치 복원"을 끄고, 뒤로가기 캐시로 되살아날 때도 처음으로
 try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+// ===== 조작감 공통: 키보드 조작·모션 감소·모바일 키보드 =====
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+// 움직임 줄이기: 부드러운 스크롤 요청을 즉시 이동으로
+(()=>{const fix=o=>(RM.matches&&o&&typeof o==="object"&&o.behavior==="smooth")?{...o,behavior:"auto"}:o;
+  const ws=window.scrollTo.bind(window);window.scrollTo=function(a,b){return typeof a==="object"?ws(fix(a)):ws(a,b)};
+  const wb=window.scrollBy.bind(window);window.scrollBy=function(a,b){return typeof a==="object"?wb(fix(a)):wb(a,b)};
+  const si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){return si.call(this,fix(o))};
+  const es=Element.prototype.scrollTo;if(es)Element.prototype.scrollTo=function(a,b){return typeof a==="object"?es.call(this,fix(a)):es.call(this,a,b)};
+  const eb=Element.prototype.scrollBy;if(eb)Element.prototype.scrollBy=function(a,b){return typeof a==="object"?eb.call(this,fix(a)):eb.call(this,a,b)}})();
+// 버튼이 아닌데 누르면 동작하는 요소(약관 링크 등)도 Tab으로 가고 Enter·Space로 누를 수 있게
+function rcKbd(){document.querySelectorAll("[onclick]:not(button):not(a[href]):not(input):not(select):not(textarea):not(label):not(summary):not([tabindex])").forEach(e=>{e.tabIndex=0;if(!e.getAttribute("role"))e.setAttribute("role","button")})}
+let rcKq=0;new MutationObserver(()=>{if(rcKq)return;rcKq=requestAnimationFrame(()=>{rcKq=0;rcKbd()})}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener("keydown",e=>{const el=e.target;if((e.key==="Enter"||e.key===" ")&&el&&el.getAttribute&&el.getAttribute("role")==="button"&&!/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)&&!(el.tagName==="A"&&el.hasAttribute("href"))){e.preventDefault();el.click()}});
+// 휴대폰 키보드 표시 감지(화면 높이가 크게 줄면) → body.kb
+(()=>{const V=window.visualViewport;if(!V)return;let base=innerHeight;const chk=()=>{const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);if(!typing)base=Math.max(base,innerHeight);document.body.classList.toggle("kb",!!typing&&V.height<base*.78)};V.addEventListener("resize",chk);addEventListener("focusin",()=>setTimeout(chk,250));addEventListener("focusout",()=>setTimeout(chk,100))})();
 const rcTop=()=>{if(scrollY>0)scrollTo(0,0)};rcTop();
 addEventListener("load",()=>{rcTop();[60,250,600].forEach(ms=>setTimeout(rcTop,ms))});
 addEventListener("pageshow",e=>{if(e.persisted){try{if(view!=="login"&&view!=="join"){view="intro";render()}}catch(_){}scrollTo(0,0)}});
@@ -1313,11 +1352,11 @@ function wDraw(){const m=document.getElementById("wsm");if(!m)return;const L=wGe
   m.querySelector(".wsh2 small").textContent=L.length?L.length+"권":"";const v=m.querySelector(".wsv");if(v)v.textContent=wSrv()?"내 계정에 저장돼 어느 기기에서나 보여요":"이 기기에만 저장돼요 · 로그인하면 계정에 저장돼요"}
 function wDel(i){const L=wGet(),g=L.splice(i,1)[0];if(g)wApi("/api/wishdel",{t:g.t});wSet(L);wSync();wDraw()}
 let wShut=null;
-function wOpen(){if(document.getElementById("wsm"))return;const m=document.createElement("div");m.id="wsm";m.setAttribute("role","dialog");m.setAttribute("aria-label","찜한 책");
+function wOpen(){if(document.getElementById("wsm"))return;const wFrom=document.activeElement;const m=document.createElement("div");m.id="wsm";m.setAttribute("role","dialog");m.setAttribute("aria-label","찜한 책");
   m.innerHTML='<div class="wsp"><div class="wsh2"><b>🛒 찜한 책 <small></small></b><button type="button" class="wsq" onclick="wClose()" aria-label="닫기">닫기</button></div><p class="hint">읽고 싶은 책을 담아두고, 읽은 뒤 바로 독후감을 쓸 수 있어요 · <span class="wsv"></span></p><ul class="wsl"></ul></div>';
   m.addEventListener("click",e=>{if(e.target===m)wClose()});document.body.appendChild(m);document.body.classList.add("wsopen");wDraw();if(wSrv())wPull();
   const kd=e=>{if(e.key==="Escape")wClose()};addEventListener("keydown",kd);
-  wShut=cnvBack(()=>{removeEventListener("keydown",kd);m.remove();document.body.classList.remove("wsopen");wShut=null})}
+  wShut=cnvBack(()=>{removeEventListener("keydown",kd);m.remove();document.body.classList.remove("wsopen");wShut=null;try{wFrom&&wFrom.isConnected&&wFrom.focus({preventScroll:true})}catch(e){}});const q=m.querySelector(".wsq");if(q)q.focus({preventScroll:true})}
 function wClose(){if(wShut)wShut()}
 function wWr(i){const w=wGet()[i];if(!w)return;wClose();go("write");setTimeout(()=>{const fb=$("#fb");if(!fb)return;fb.value=w.t;if(window.B&&wImg(w))B.cover=wImg(w);if(w.a&&$("#fa"))$("#fa").value=w.a;try{uiw()}catch(e){}},60)}
 function navHtml(){const L=view==="login"||view==="join";return (L?"":wBtn())+(NAME&&!L?'<button class="lo" onclick="logout()" aria-label="로그아웃">로그아웃</button>':isGuest()&&!L?'<button class="lo lin" onclick="toLogin()">🔑 로그인</button>':"")}
