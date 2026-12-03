@@ -1431,7 +1431,53 @@ async function installApp(){
   if(IP){IP.prompt();try{await IP.userChoice}catch(_){}IP=null;render();return}
   installGuide();
 }
-function installGuide(){
+// ===== PC 데스크톱 앱 설치 카드(오른쪽 아래) =====
+const UA=navigator.userAgent||"",isWin=/Windows/.test(UA),isAnd=/Android/i.test(UA);
+const isMacSafari=()=>/Macintosh/.test(UA)&&/Safari/.test(UA)&&!/Chrome|Chromium|Edg[^a-z]/.test(UA)&&!isIOS();
+const isDesk=()=>!isIOS()&&!isAnd&&!isKakao()&&!!window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine) and (min-width:720px)").matches;
+const EXE='<a class="dk-exe" href="/download/ReadingMate-Setup.exe" download>또는 설치 파일(.exe) 받기</a>';
+function deskCard(){
+  let c=document.getElementById("rm-dk"),off=false;
+  try{off=+localStorage.getItem("rm-dk-x")>Date.now()}catch(e){}
+  const show=isDesk()&&!isStandalone()&&!off&&!!document.body;
+  if(!show){if(c)c.remove();return}
+  if(c)return;
+  if(!document.getElementById("rm-dk-css")){const st=document.createElement("style");st.id="rm-dk-css";st.textContent=
+   "#rm-dk{position:fixed;right:20px;bottom:20px;z-index:150;width:320px;box-sizing:border-box;padding:18px;border-radius:18px;background:linear-gradient(160deg,#2b4fd8,#0a3190);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(10,30,90,.35);color:#fff;font-size:14px;line-height:1.5;animation:rmDk .25s ease-out}"
+   +"@keyframes rmDk{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#rm-dk{animation:none}}"
+   +"#rm-dk .dk-h{display:flex;gap:12px;align-items:center}#rm-dk img{width:46px;height:46px;border-radius:12px;flex:none}#rm-dk b{display:block;font-size:16px}#rm-dk small{display:block;color:#c9d6ff;font-size:12.5px}"
+   +"#rm-dk ul{margin:12px 0 14px;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:rgba(255,255,255,.88)}#rm-dk li::before{content:'✓ ';color:#9ff3e6;font-weight:800}"
+   +"#rm-dk .dk-b{display:flex;gap:8px}#rm-dk button{font:inherit;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}#rm-dk .dk-go{flex:1;background:#f08a4b;color:#fff;font-weight:800;font-size:15px}#rm-dk .dk-no{background:rgba(255,255,255,.14);color:#e3e9ff}"
+   +"@media (hover:hover){#rm-dk .dk-go:hover{background:#ff9a5c}#rm-dk .dk-no:hover{background:rgba(255,255,255,.22)}#rm-dk .dk-exe:hover{color:#fff}}"
+   +"#rm-dk .dk-x{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;background:none;color:#c9d6ff;font-size:18px}#rm-dk .dk-exe{display:block;margin-top:10px;text-align:center;font-size:12.5px;color:#c9d6ff;text-decoration:underline;text-underline-offset:3px}#rm-dk .dk-exe:focus-visible,#rm-dk button:focus-visible{outline:2px solid #ffb27a;outline-offset:2px}";
+   document.head.appendChild(st)}
+  c=document.createElement("div");c.id="rm-dk";c.setAttribute("role","dialog");c.setAttribute("aria-label","PC 앱 설치");
+  c.innerHTML='<button class="dk-x" data-dk="later" aria-label="닫기">×</button><div class="dk-h"><img src="/icon-192.png" alt=""><div><b>PC 앱으로 설치해 보세요</b><small>서부 리딩 메이트 데스크톱 앱</small></div></div>'
+   +'<ul><li>바탕화면·작업 표시줄 아이콘으로 바로 실행</li><li>브라우저 없이 자기 창에서 열려요</li><li>설치 1초 · 항상 최신 버전</li></ul>'
+   +'<div class="dk-b"><button class="dk-go" data-dk="go">⬇ 설치하기</button><button class="dk-no" data-dk="later">나중에</button></div>'+(isWin?EXE:"");
+  c.addEventListener("click",e=>{const t=e.target.closest("[data-dk]");if(!t)return;
+   if(t.getAttribute("data-dk")==="go"){installApp();return}
+   try{localStorage.setItem("rm-dk-x",Date.now()+7*864e5)}catch(er){}c.remove()});
+  document.body.appendChild(c);
+}
+addEventListener("load",()=>setTimeout(deskCard,600));
+addEventListener("beforeinstallprompt",()=>setTimeout(deskCard,0));
+addEventListener("appinstalled",()=>{const c=document.getElementById("rm-dk");if(c)c.remove()});
+try{matchMedia("(min-width:720px)").addEventListener("change",deskCard)}catch(e){}
+function deskGuide(){
+  let m=document.getElementById("lgm");
+  if(!m){m=document.createElement("div");m.id="lgm";m.className="lgm";m.onclick=e=>{if(e.target===m)closeLegal()};document.body.appendChild(m)}
+  const st=isMacSafari()
+   ?'<li><span>1</span><p>Safari 메뉴 막대의 <b>파일 → Dock에 추가</b>를 누르세요</p></li><li><span>2</span><p><b>추가</b>를 누르면 Dock과 Launchpad에 앱이 생겨요</p></li>'
+   :'<li><span>1</span><p>Chrome·Edge 주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 화살표)을 누르세요</p></li><li><span>2</span><p>없으면 <b>⋮ 메뉴 → 앱 설치</b>(Edge는 <b>… → 앱 → 이 사이트를 앱으로 설치</b>)를 고르세요</p></li><li><span>3</span><p><b>설치</b>를 누르면 바탕화면·시작 메뉴에 아이콘이 생겨요</p></li>';
+  m.innerHTML='<div class="lgb ig" role="dialog" aria-modal="true"><div class="lgh"><b>💻 PC에 앱 설치</b><button onclick="closeLegal()" aria-label="닫기">✕</button></div><div class="lgc">'
+   +'<div class="igapp"><img src="/apple-touch-icon.png" alt=""><div><b>리딩 메이트</b><span>자기 창에서 바로 열려요</span></div></div>'
+   +'<ol class="igs">'+st+'</ol>'
+   +(isWin&&!isMacSafari()?'<p class="lgd">설치 파일이 편하면 <a href="/download/ReadingMate-Setup.exe" download>ReadingMate-Setup.exe 받기</a> → 실행 → 설치하기</p>':'')+'</div></div>';
+  m.style.display="flex";document.body.style.overflow="hidden";
+  window._lgFrom=document.activeElement;const b=m.querySelector(".lgh button");if(b)b.focus();
+}
+function installGuide(){if(isDesk())return deskGuide();
   let m=document.getElementById("lgm");
   if(!m){m=document.createElement("div");m.id="lgm";m.className="lgm";m.onclick=e=>{if(e.target===m)closeLegal()};document.body.appendChild(m)}
   m.innerHTML='<div class="lgb ig" role="dialog" aria-modal="true"><div class="lgh"><b>📲 홈 화면에 추가</b><button onclick="closeLegal()" aria-label="닫기">✕</button></div><div class="lgc">'
