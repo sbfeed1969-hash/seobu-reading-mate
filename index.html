@@ -854,6 +854,20 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
   .mxa{position:absolute;top:9px;right:10px;margin:0;font-size:11px}
   .mxf{font-size:11.5px;gap:4px}
 }
+/* 오디오북 목록: 버튼을 눌러 펼침 */
+.igrw{display:flex;align-items:center;gap:8px;min-width:0}.igrw .igt{flex:1;width:auto}
+.iglb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:52px;height:52px;border-radius:50%;background:linear-gradient(90deg,#eceaff,#f3f1ff);color:#3b5bff;font-size:17px;font-weight:900;line-height:1}
+.iglb small{font-size:9.5px;font-weight:800;margin-top:2px;color:#6b72a8}
+.iglb.on{background:#3b5bff;color:#fff}.iglb.on small{color:#dfe5ff}
+@media(prefers-color-scheme:dark){.iglb{background:#2c2a52;color:#9db0ff}.igl{border-color:#2c3350}}
+.igl[hidden]{display:none!important}
+.igl{grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-columns:1fr;gap:2px!important;overflow-x:hidden!important;overflow-y:auto;scroll-snap-type:none!important;max-height:288px;margin:0!important;padding:6px!important;border-radius:18px;background:var(--mc,#fff);color:var(--fg);border:1px solid #dbe3ff;box-shadow:0 10px 28px rgba(30,40,90,.12);animation:iglIn .16s ease}
+@keyframes iglIn{from{opacity:0;transform:translateY(-4px)}}
+.igl .igk{grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-items:center;padding:6px;border-radius:12px}
+.igl .igk .igkt{grid-row:1/3;border-radius:8px;box-shadow:none}.igl .igk .igkt i{width:18px;height:18px;font-size:8px;right:3px;bottom:3px}
+.igl .igk b{align-self:end;font-size:13.5px}.igl .igk small{align-self:start}
+.igl .igk.on{background:rgba(59,91,255,.08)}
+@media (hover:hover){.igl .igk:hover{background:rgba(59,91,255,.06)}}
 /* 독후감 모아 받기(zip) */
 .wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
 .wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
@@ -1276,14 +1290,16 @@ function igCmd(fn){const f=document.querySelector("#igav iframe");if(f&&f.conten
 function igUi(){const p=$("#igap"),b=$("#igab"),r=$("#igtr");if(p)p.textContent=igOn?"❚❚":"▶";if(b){b.setAttribute("aria-pressed",igOn);b.classList.toggle("on",igOn)}if(r)r.innerHTML=igTx(AUDIOS[igI])+igTx(AUDIOS[igI]);document.querySelectorAll(".igk").forEach((k,i)=>{k.classList.toggle("on",i===igI);k.classList.toggle("pl",i===igI&&igOn)})}
 function igLoad(){const v=$("#igav");if(!v)return;const A=AUDIOS[igI];v.innerHTML=`<iframe src="https://www.youtube.com/embed/${A.id}?autoplay=1&playsinline=1&enablejsapi=1&rel=0" title="${esc(A.t)} 오디오북" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;v.hidden=false;igOn=true}
 function igAudio(){const v=$("#igav");if(!v)return;if(!v.firstChild)igLoad();else{igOn=!igOn;igCmd(igOn?"playVideo":"pauseVideo");v.hidden=false}igUi()}
-function igPick(i){if(i===igI&&$("#igav")&&$("#igav").firstChild){igAudio();return}igI=i;igLoad();igUi();const k=document.querySelectorAll(".igk")[i];if(k)k.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}
+function igList(o){const L=$("#igl"),B=$("#iglb");if(!L)return;const on=o===undefined?L.hidden:o;L.hidden=!on;if(B){B.setAttribute("aria-expanded",on);B.classList.toggle("on",on);B.setAttribute("aria-label",on?"오디오북 목록 닫기":"오디오북 목록 열기")}if(on){const k=L.querySelectorAll(".igk")[igI];if(k)k.focus({preventScroll:true})}}
+addEventListener("keydown",e=>{if(e.key==="Escape"){const L=document.getElementById("igl");if(L&&!L.hidden){igList(false);const b=document.getElementById("iglb");if(b)b.focus()}}});
+function igPick(i){igList(false);if(i===igI&&$("#igav")&&$("#igav").firstChild){igAudio();return}igI=i;igLoad();igUi();const k=document.querySelectorAll(".igk")[i];if(k)k.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}
 // ===== 소개 하단 바로가기: 필독서·메이트·피드·쓰기로 넘어가는 카드 =====
 function introGo(){igOn=false;const F=(typeof FEATS!=="undefined"&&FEATS[0])||null,wn=(()=>{try{return wGet().length}catch(e){return 0}})();
   const tk=[F?`📖 ${F.per} 이달의 책 · ${F.title}`:"",`🏅 2개월마다 우수 메이트 · 매년 최우수 1명`,`📚 2027 추천도서 35권, 한 달 3권씩 도전`,wn?`🛒 찜해 둔 책 ${wn}권이 기다려요`:`🛒 마음에 드는 책은 ♡로 찜해 두세요`].filter(Boolean);
   const C=[["req","📚","서부 필독서","분야별 필독서<br>골라 읽어요","a"],["rank","🏅","메이트","우수 메이트<br>만나러 가요","b"],["feed","📰","피드","힙한 책을<br>실시간 추천해요","c"],["write","✍️","쓰기","오늘 읽은 책<br>기록해요","d"]];
   return `<section class="igo"><div class="igh"><small>READING MATE PICKS<i>✦</i></small><b>오늘은 어디로 <br>가볼까요?</b><span>책 고르기부터 기록까지, 한 번에</span></div>
   <div class="igs">${C.map(([v,ic,k,tt,c])=>`<button type="button" class="igc ig-${c}" onclick="go('${v}');scrollTo(0,0)"><span class="igi">${ic}</span><small>${k}</small><b>${tt}</b><em>›</em></button>`).join("")}</div>
-  <div class="iga"><button type="button" class="igt" id="igab" onclick="igAudio()" aria-label="오디오북 재생·멈춤" aria-pressed="false"><span class="igtb">🎧 AUDIOBOOK</span><span class="igtw"><span class="igtr" id="igtr">${igTx(AUDIOS[igI])+igTx(AUDIOS[igI])}</span></span><span class="igtp" id="igap">▶</span></button><div class="igv" id="igav" hidden></div><div class="igl" role="list" aria-label="오디오북 고르기">${AUDIOS.map((A,i)=>`<button type="button" role="listitem" class="igk${i===igI?" on":""}" onclick="igPick(${i})" aria-label="${esc(A.t)} 오디오북 듣기"><span class="igkt"><img src="https://i.ytimg.com/vi/${A.id}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i></span><b>${esc(A.t)}</b><small>${esc(A.s)}</small></button>`).join("")}</div></div>
+  <div class="iga" id="iga"><div class="igrw"><button type="button" class="igt" id="igab" onclick="igAudio()" aria-label="오디오북 재생·멈춤" aria-pressed="false"><span class="igtb">🎧 AUDIOBOOK</span><span class="igtw"><span class="igtr" id="igtr">${igTx(AUDIOS[igI])+igTx(AUDIOS[igI])}</span></span><span class="igtp" id="igap">▶</span></button><button type="button" class="iglb" id="iglb" onclick="igList()" aria-expanded="false" aria-controls="igl" aria-label="오디오북 목록 열기"><span aria-hidden="true">☰</span><small>${AUDIOS.length}권</small></button></div><div class="igl" id="igl" role="list" aria-label="오디오북 고르기" hidden>${AUDIOS.map((A,i)=>`<button type="button" role="listitem" class="igk${i===igI?" on":""}" onclick="igPick(${i})" aria-label="${esc(A.t)} 오디오북 듣기"><span class="igkt"><img src="https://i.ytimg.com/vi/${A.id}/mqdefault.jpg" alt="" loading="lazy"><i>▶</i></span><b>${esc(A.t)}</b><small>${esc(A.s)}</small></button>`).join("")}</div><div class="igv" id="igav" hidden></div></div>
   ${F?`<div class="igb"><div><small>${esc(F.per)} 이달의 책</small><b>${esc(F.title)}</b><span>${esc(F.author)} · ${esc(F.pub||"")}</span><div class="igbb"><button type="button" onclick="wrf(0)">✍️ 독후감 쓰기</button><button type="button" class="o" onclick="go('req');scrollTo(0,0)">필독서 더 보기</button></div></div>${F.cover?`<img src="${F.cover}" alt="">`:""}<i class="igs1">✦</i><i class="igs2">✦</i></div>`:""}
 </section>`}
 function intro(){
