@@ -1261,6 +1261,11 @@ let NAME=lsGet("n"),CODE=lsGet("c"),D={reviews:[],likes:[],comments:[]},view="in
 // 둘러보기(로그인 없음): 피드 추천·필독서·소개만 보이고 직원 독후감·쓰기·메이트는 잠김
 let GUEST=(()=>{try{return localStorage.getItem("g")==="1"}catch(e){return false}})(),KAKAO=false,JOIN=null;
 const isGuest=()=>GUEST&&!NAME;
+// 새로고침·재실행하면 항상 첫 페이지(소개) 맨 위에서 시작: 브라우저의 "이전 스크롤 위치 복원"을 끄고, 뒤로가기 캐시로 되살아날 때도 처음으로
+try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+const rcTop=()=>{if(scrollY>0)scrollTo(0,0)};rcTop();
+addEventListener("load",()=>{rcTop();[60,250,600].forEach(ms=>setTimeout(rcTop,ms))});
+addEventListener("pageshow",e=>{if(e.persisted){try{if(view!=="login"&&view!=="join"){view="intro";render()}}catch(_){}scrollTo(0,0)}});
 async function api(p,b){
   const r=await fetch(p,{method:b?"POST":"GET",headers:{"X-Name":encodeURIComponent(NAME),"X-Code":encodeURIComponent(CODE),"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
   if(r.status===401){view="login";render();throw 0}
