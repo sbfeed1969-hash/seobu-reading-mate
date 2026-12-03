@@ -833,6 +833,27 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 .mxa{font-style:normal;font-size:11.5px;font-weight:700;color:#2b63e8;margin-top:6px}
 .mxf{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ms);word-break:keep-all;text-align:center}
 @media (hover:hover){.mxc:hover{border-color:#9fb6ff}.mxc.gold:hover{border-color:#e0a400}}
+/* 소개 첫 화면: 휴대폰에서 히어로+지원 카드가 한 화면에 */
+@media (max-width:640px){
+  .mt .hero{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"logo h" "logo big" "logo slg";column-gap:16px;align-content:center;justify-items:start;text-align:left;padding:18px 22px 20px!important}
+  .mt .hero h2{grid-area:h;font-size:12.5px!important;margin:0 0 4px!important;opacity:.9}
+  .mt .hero .logo{grid-area:logo;margin:0!important;align-self:center}.mt .hero .logo svg{width:50px!important;height:58px!important}
+  .mt .hero .big{grid-area:big;font-size:27px!important;line-height:1.15!important}.mt .hero .big br{display:none}
+  .mt .hero .slg{grid-area:slg;margin:6px 0 0!important;font-size:10px!important;letter-spacing:3px!important}
+  .mt .sec.imx{padding:16px 14px 14px!important}
+  .mt .imx>.gt{font-size:19px!important;margin:0 0 2px!important}.mt .imx>p{font-size:12.5px;margin:0!important}
+  .mt .ico.mxo{gap:22px!important;margin:10px auto 0!important}.mt .ico.mxo div{width:auto!important}
+  .mt .ico.mxo span{width:40px!important;height:40px!important;border-radius:12px!important;font-size:19px!important;margin:0 auto 3px!important}.mt .ico.mxo .bhrt{width:24px;height:24px}
+  .mt .ico.mxo b{font-size:10.5px}
+  .mxs{margin:10px auto 0;font-size:11.5px;padding:4px 10px}
+  .imx .mxr{margin:10px auto 8px;gap:8px}
+  .mxc{padding:11px 6px 10px;gap:1px;border-radius:16px}
+  .mxi{font-size:24px}.mxi .mdl{width:26px;height:26px}
+  .mxc b{font-size:14.5px}.mxc small{font-size:11.5px}.mxc em{font-size:11px;min-height:2.9em;line-height:1.4}
+  .mxg{margin-top:5px;font-size:10.5px;padding:3px 8px}
+  .mxa{position:absolute;top:9px;right:10px;margin:0;font-size:11px}
+  .mxf{font-size:11.5px;gap:4px}
+}
 /* 독후감 모아 받기(zip) */
 .wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
 .wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
