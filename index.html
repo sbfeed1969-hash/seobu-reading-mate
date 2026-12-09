@@ -868,6 +868,44 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 .igl .igk b{align-self:end;font-size:13.5px}.igl .igk small{align-self:start}
 .igl .igk.on{background:rgba(59,91,255,.08)}
 @media (hover:hover){.igl .igk:hover{background:rgba(59,91,255,.06)}}
+/* ===== PC 화면 다듬기(2026-12-09) ===== */
+@media (min-width:1024px){
+  /* 이달의 책: 왼쪽 지금 책(정보 | 버튼) · 오른쪽 지난 책 목록 */
+  .ftd2{grid-template-columns:minmax(0,1fr) 320px!important;column-gap:20px;row-gap:10px;align-items:start;align-content:start}
+  .ftd2 .ft-cur{grid-column:1;grid-row:2/span var(--n,5);align-self:stretch;grid-template-columns:minmax(0,1fr) 230px;column-gap:24px;row-gap:12px;align-items:center;align-content:center;padding:20px 22px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+  .ftd2 .ft-cur>.ft-per{grid-column:1/-1}
+  .ftd2 .ft-cur>.ft-main,.ftd2 .ft-cur>.ft-free{grid-column:1;grid-row:2}
+  .ftd2 .ft-cur>.ft-act{grid-column:2;grid-row:2;grid-template-columns:1fr!important;align-self:center}
+  .ftd2 .ft-cur>.ft-act>*{grid-column:auto!important}
+  .ftd2 .ft-row{grid-column:2;min-height:52px}
+  /* 소개 지원 카드: 왼쪽 소개 · 오른쪽 우수/최우수 두 칸 */
+  .mt .sec.imx{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:44px;align-items:center;align-content:center;text-align:left;padding:32px 40px!important}
+  .mt .imx>.gt,.mt .imx>p,.mt .imx>.ico,.mt .imx>.mxs{grid-column:1;justify-self:start}
+  .mt .imx>.mxr{grid-column:2;grid-row:1/span 4;margin:0;max-width:none}
+  .mt .imx>.mxf{grid-column:2;margin-top:12px}
+  .mt .imx .ico.mxo{justify-content:flex-start;margin:18px 0 0!important}
+  .mt .imx .mxs{margin:18px 0 0;white-space:nowrap;font-size:12px}
+  .igh br{display:none}
+  /* READING MATE PICKS: 카드 4칸 한 줄, 아래는 오디오북 | 이달의 책 나란히 */
+  .igo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  .igo>.igh,.igo>.igs{grid-column:1/-1}
+  .igs{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:2px 0 6px}
+  .igo>.iga{grid-column:1}.igo>.igb{grid-column:2;min-height:196px}
+  .igrw{position:relative}
+  .igrw .igt{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:196px;padding:24px 26px;border-radius:24px;text-align:left}
+  .igrw .igtw{width:100%;-webkit-mask-image:none;mask-image:none;padding-right:70px}
+  .igrw .igtr{animation:none!important;display:grid;gap:6px;white-space:normal}
+  .igrw .igtr>span:nth-child(n+3){display:none}
+  .igrw .igtr>span:first-child{font-size:21px;font-weight:900;line-height:1.3;letter-spacing:-.3px}
+  .igrw .igtr>span:nth-child(2){font-size:14px;color:var(--sub)}
+  .igrw .igtp{position:absolute;right:24px;bottom:24px;width:56px;height:56px;font-size:16px}
+  .igrw .iglb{position:absolute;top:16px;right:16px;z-index:1}
+  /* 메이트 탭: 카드뉴스 폭을 아래 목록과 맞추고, 우수 메이트는 3~4칸 */
+  #app>.sitw.cnw{max-width:1120px;margin-left:auto!important;margin-right:auto!important}
+  .mtgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .mtc{padding:12px}
+}
+@media (min-width:1400px){.mtgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 독후감 모아 받기(zip) */
 .wzip{display:grid;gap:6px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}.wzip b{font-size:14.5px}.wzip small{font-size:12px;color:var(--sub);line-height:1.5}
 .wzr{display:flex;gap:8px}.wzr select{flex:1;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13.5px}.wzr .btn{flex:0 0 auto;padding:9px 14px;font-size:13.5px}
@@ -1604,7 +1642,7 @@ function ftCard(F,i){
 }
 function featured(){
   return `<div class="ftd2"><div class="ft-tag">📌 이달의 책 <span>2026 · 두 달에 한 권</span></div>`+FEATS.map((F,i)=>i===ftOpen
-    ?`<div class="ft-cur"><div class="ft-per">${esc(F.per)}${i===0?' <b>NOW</b>':""}</div>${ftCard(F,i)}</div>`
+    ?`<div class="ft-cur" style="--n:${Math.max(FEATS.length-1,1)}"><div class="ft-per">${esc(F.per)}${i===0?' <b>NOW</b>':""}</div>${ftCard(F,i)}</div>`
     :`<button class="ft-row" onclick="ftOpen=${i};render()"><span class="ft-per">${esc(F.per)}</span><span class="ft-rt">${esc(F.title)}</span><span class="ft-ra" aria-hidden="true">›</span></button>`).join("")+`</div>`;
 }
 // 상황별 책 추천: [질문, [책 제목 9권]] — 카드를 늘리려면 아래에 같은 형식으로 추가하세요
