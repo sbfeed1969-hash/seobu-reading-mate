@@ -1,7 +1,7 @@
 // 서부 리딩 메이트 서비스 워커
 // - 항상 네트워크(최신 화면)를 먼저 받고, 연결이 끊겼을 때만 저장해 둔 화면을 보여줍니다.
 // - 같은 사이트의 GET 요청만 다룹니다. Supabase 데이터 요청은 건드리지 않습니다.
-const CACHE = "reading-mate-v1";
+const CACHE = "reading-mate-v2";
 const CORE = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
