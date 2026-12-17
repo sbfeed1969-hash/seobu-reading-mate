@@ -998,6 +998,8 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 .rky .rk{padding:8px 12px!important;border-radius:14px!important;gap:8px}.rky .rk .md{font-size:18px}.rky .rkm b{font-size:15px}.rky .rkm small{font-size:11.5px}.rky .rks{font-size:12px}
 .rky .rkl{display:grid;gap:6px}
 }
+@media (max-width:1023px){header .wm{transition:opacity .2s,transform .2s}body.herovis header .wm{opacity:0;transform:translateY(-6px);pointer-events:none}}
+@media (max-width:440px){header{gap:8px}header .wm{min-width:0;flex:0 1 auto;gap:6px}header .wt{flex-direction:column;align-items:flex-start;gap:0;line-height:1.12;white-space:nowrap;font-size:14px}#nav{flex-shrink:0;gap:4px}#nav>*{padding-left:10px!important;padding-right:10px!important}}@media (max-width:380px){header .wt{display:none}}
 /* 이달의 책 지난 목록: 저자 없이 제목 한 줄 */
 .ft-rt{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}.ft-ra{max-width:none;font-size:16px;font-weight:700}
 /* 휴대폰: 이달의 책 + 지난 도서(1~2월까지)가 한 화면에 들어오게 촘촘히 */
@@ -1451,9 +1453,11 @@ async function load(force){
 // 다시 그릴 때 옆으로 넘기던 카드 위치·'모두 보기' 펼침 상태를 그대로 유지
 function keepUI(){const s={};document.querySelectorAll("#app .sitw").forEach((w,i)=>{const c=w.querySelector(".sitc");const k=w.className+"#"+i;s[k]={x:c?c.scrollLeft:0,open:[...w.querySelectorAll(".isl")].map(e=>e.classList.contains("open"))}});return s}
 function restoreUI(s){document.querySelectorAll("#app .sitw").forEach((w,i)=>{const v=s[w.className+"#"+i];if(!v)return;w.querySelectorAll(".isl").forEach((e,j)=>{if(v.open[j]){e.classList.add("open");const b=e.querySelector(".imore");if(b)b.textContent="접기 ▲"}});const c=w.querySelector(".sitc");if(c&&v.x){c.style.scrollSnapType="none";c.scrollLeft=v.x;requestAnimationFrame(()=>{c.style.scrollSnapType=""})}})}
+// 모바일 소개 화면: 큰 로고 배너가 보이는 동안 위쪽 머리글의 로고·이름을 숨겨 같은 로고가 두 번 보이지 않게
+let heroIO=null;function heroWatch(){if(heroIO){heroIO.disconnect();heroIO=null}const hr=view==="intro"&&document.querySelector("#app .mt .hero");document.body.classList.toggle("herovis",!!hr);if(!hr||!("IntersectionObserver" in window))return;heroIO=new IntersectionObserver(es=>{const e=es[es.length-1];document.body.classList.toggle("herovis",e.isIntersecting)},{rootMargin:"-56px 0px 0px 0px",threshold:0});heroIO.observe(hr)}
 function render(){const ui=(view==="feed"||view==="rank"||view==="req")?keepUI():null;MC=mates(0);MC.best=prevBest();if(MT&&MT.length){const P=mtPeriods();MC.mate=mtStars(P[P.length-1]).map(r=>r.n);const ly=mtYear(new Date().getFullYear()-1);if(ly.best)MC.best=ly.best}
   $("#nav").innerHTML=(canInstall()&&view!=="login"&&view!=="join"?'<button class="lo ins" onclick="installApp()">📲 앱 설치</button>':"")+navHtml();
-  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
+  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");heroWatch();document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
 }
 // ===== 찜(장바구니): 읽고 싶은 책 담아두기 · 이 기기(브라우저)에 저장 =====
 const wGet=()=>{try{return JSON.parse(localStorage.getItem("rcwish")||"[]")}catch(e){return []}};
