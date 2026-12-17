@@ -886,6 +886,15 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
   .ftd2 .ft-row{grid-column:2;min-height:0;padding:13px 16px}
   /* 소개 로고 배너: 위쪽 모서리도 둥글게(아래 카드들과 같은 모양) */
   .mt .hero{border-radius:28px!important;margin-top:4px}
+  /* 옆으로 넘기기 버튼: 진한 파랑 바탕 + 굵은 화살표로 또렷하게, 끝에 닿으면 흐리게 */
+  .cnav{gap:8px}
+  .cnav button{position:relative;width:44px;height:44px;display:block;padding:0;font-size:0;line-height:0;color:#fff;background:linear-gradient(135deg,#0a3190,#3b5bff);border:0;box-shadow:0 6px 16px rgba(10,49,144,.30);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,opacity .15s}
+  .cnav button::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5 7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5 7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+  .cnav button:last-child::before{transform:scaleX(-1)}
+  .cnav button:hover:not(:disabled){background:linear-gradient(135deg,#1840b8,#5470ff);transform:translateY(-1px) scale(1.06);box-shadow:0 8px 20px rgba(10,49,144,.38)}
+  .cnav button:active:not(:disabled){transform:scale(.94)}
+  .cnav button:focus-visible{outline:3px solid #f08a4b;outline-offset:2px}
+  .cnav button:disabled{background:#e3e8f6;color:#a3aecb;box-shadow:none;cursor:default}
   /* 메이트 · 연간 최우수: 순위 목록을 촘촘하게(오른쪽 격월 기록과 높이 맞춤) */
   .rky .rkl{gap:8px}
   .rky .rkyt{margin:10px 0 2px;font-size:16px}
@@ -1148,6 +1157,11 @@ function flink(k){
 function closeLegal(){const m=document.getElementById("lgm");if(m)m.style.display="none";document.body.style.overflow="";const p=window._lgFrom;window._lgFrom=null;try{p&&p.isConnected&&p.focus({preventScroll:true})}catch(e){}}
 addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("lgm");if(m&&m.style.display==="flex")closeLegal()}});
 function cnav(b,d){const c=b.closest(".sitw").querySelector(".sitc");c.scrollBy({left:d*c.clientWidth*0.9,behavior:"smooth"})}
+// 넘기기 버튼: 맨 앞이면 ‹, 맨 끝이면 › 를 흐리게(더 넘길 곳이 있는지 한눈에)
+function cnavUp(c){const w=c.closest(".sitw"),n=w&&w.querySelector(".cnav");if(!n)return;const [p,x]=n.querySelectorAll("button"),m=c.scrollWidth-c.clientWidth;if(p)p.disabled=c.scrollLeft<=4;if(x)x.disabled=c.scrollLeft>=m-4}
+addEventListener("scroll",e=>{const c=e.target;if(c&&c.classList&&c.classList.contains("sitc"))cnavUp(c)},true);
+let cnavQ=0;const cnavAll=()=>{cnavQ=0;document.querySelectorAll("#app .sitc").forEach(cnavUp)};
+new MutationObserver(()=>{if(!cnavQ)cnavQ=requestAnimationFrame(cnavAll)}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>{if(!cnavQ)cnavQ=requestAnimationFrame(cnavAll)});
 function jumpTo(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
 let doneId="";
 const PLOGO='<svg viewBox="0 0 410 480" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A3190"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="pA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00c9b7"/><stop offset="1" stop-color="#3b5bff"/></linearGradient><linearGradient id="pB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fc1ff"/><stop offset="1" stop-color="#4a84f0"/></linearGradient></defs><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#pR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#pA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#pB)"/></svg>';
