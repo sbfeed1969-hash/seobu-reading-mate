@@ -1005,6 +1005,20 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 .mt .hero{padding:22px 44px!important}.mt .hero .logo svg{width:70px;height:82px}.mt .hero .big{font-size:38px}.mt .hero .slg{margin-top:8px}
 .mt .sec.imx{padding:22px 32px!important}.mt .imx .ico{margin:10px 0!important}
 }
+/* PC 피드 2단 */
+.fd2{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;align-items:start}
+.fdm{min-width:0}.fdm #fl{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1760px){.fd2{grid-template-columns:minmax(0,1fr) 380px}.fdm #fl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fdlh{display:flex;align-items:baseline;gap:10px;margin:30px 16px 12px}.fdlh b{font-size:18px}
+.fdr{position:sticky;top:var(--fdrTop,20px);display:grid;gap:14px;padding:28px 2px 12px}
+.fdm .sl,.fdm .isl{flex:0 0 calc(50% - 5px)}@media (min-width:1760px){.fdm .sl,.fdm .isl{flex:0 0 calc(33.333% - 7px)}}
+.fdr .fdb{padding:18px 16px}.fdr .fdb b{font-size:18px}.fdr .fdb img{width:64px;height:92px}
+.fdme{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.fdmh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.fdmh b{font-size:15px}
+.fdms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.fdms>div{background:var(--bg);border-radius:12px;padding:8px 4px}.fdms b{display:block;font-size:20px;color:#3b5bff}.fdms small{font-size:11.5px;color:var(--sub)}
+.fdmb{display:flex;gap:6px;margin-top:10px}.fdmb button{flex:1;height:36px;border-radius:999px;font-size:12.5px;font-weight:800;background:linear-gradient(135deg,#0a3190,#3b5bff);color:#fff}.fdmb .o{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.fdr .bestw{margin:0}.fdr .bestw .sith{padding:0 4px 8px!important;flex-wrap:wrap;row-gap:2px}.fdr .bchips{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;padding:0 0 8px!important;margin:0!important}.fdr .bchips .chip{padding:6px 4px;font-size:12px}
+.fdr .bestl{margin:0;padding:4px 12px}.fdr .bestl li{gap:9px;padding:8px 0}
 /* 이달의 책 지난 목록: 저자 없이 제목 한 줄 */
 .ft-rt{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}.ft-ra{max-width:none;font-size:16px;font-weight:700}
 /* 휴대폰: 이달의 책 + 지난 도서(1~2월까지)가 한 화면에 들어오게 촘촘히 */
@@ -1459,10 +1473,14 @@ async function load(force){
 function keepUI(){const s={};document.querySelectorAll("#app .sitw").forEach((w,i)=>{const c=w.querySelector(".sitc");const k=w.className+"#"+i;s[k]={x:c?c.scrollLeft:0,open:[...w.querySelectorAll(".isl")].map(e=>e.classList.contains("open"))}});return s}
 function restoreUI(s){document.querySelectorAll("#app .sitw").forEach((w,i)=>{const v=s[w.className+"#"+i];if(!v)return;w.querySelectorAll(".isl").forEach((e,j)=>{if(v.open[j]){e.classList.add("open");const b=e.querySelector(".imore");if(b)b.textContent="접기 ▲"}});const c=w.querySelector(".sitc");if(c&&v.x){c.style.scrollSnapType="none";c.scrollLeft=v.x;requestAnimationFrame(()=>{c.style.scrollSnapType=""})}})}
 // 모바일 소개 화면: 큰 로고 배너가 보이는 동안 위쪽 머리글의 로고·이름을 숨겨 같은 로고가 두 번 보이지 않게
+// PC 피드 오른쪽 칸: 화면보다 길면 아래 끝이 보일 때까지 함께 올라간 뒤 멈춤(잘리지 않게)
+let fdrRO=null;function fdrFit(){const r=document.querySelector("#app .fdr");if(!r)return;const t=Math.min(20,innerHeight-r.offsetHeight-12);r.style.setProperty("--fdrTop",t+"px")}
+function fdrWatch(){if(fdrRO){fdrRO.disconnect();fdrRO=null}const r=document.querySelector("#app .fdr");if(!r)return;fdrFit();if("ResizeObserver" in window){fdrRO=new ResizeObserver(fdrFit);fdrRO.observe(r)}}
+addEventListener("resize",()=>fdrFit());
 let heroIO=null;function heroWatch(){if(heroIO){heroIO.disconnect();heroIO=null}const hr=view==="intro"&&document.querySelector("#app .mt .hero");document.body.classList.toggle("herovis",!!hr);if(!hr||!("IntersectionObserver" in window))return;heroIO=new IntersectionObserver(es=>{const e=es[es.length-1];document.body.classList.toggle("herovis",e.isIntersecting)},{rootMargin:"-56px 0px 0px 0px",threshold:0});heroIO.observe(hr)}
 function render(){const ui=(view==="feed"||view==="rank"||view==="req")?keepUI():null;MC=mates(0);MC.best=prevBest();if(MT&&MT.length){const P=mtPeriods();MC.mate=mtStars(P[P.length-1]).map(r=>r.n);const ly=mtYear(new Date().getFullYear()-1);if(ly.best)MC.best=ly.best}
   $("#nav").innerHTML=(canInstall()&&view!=="login"&&view!=="join"?'<button class="lo ins" onclick="installApp()">📲 앱 설치</button>':"")+navHtml();
-  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");heroWatch();document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
+  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");heroWatch();fdrWatch();document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
 }
 // ===== 찜(장바구니): 읽고 싶은 책 담아두기 · 이 기기(브라우저)에 저장 =====
 const wGet=()=>{try{return JSON.parse(localStorage.getItem("rcwish")||"[]")}catch(e){return []}};
@@ -1883,8 +1901,20 @@ function wrb(o){try{localStorage.removeItem("rcdraft")}catch(e){}go("write");B.c
 function feed(){
   const back='<div class="rqnav fdtop"><button onclick="window.scrollTo({top:0,behavior:\'smooth\'})">↑ 처음으로</button></div>';
   setTimeout(()=>loadBest(bestCat),0);
+  if(pcFeed())return `<div class="fd2"><div class="fdm">${y27Cards()}${sitCards()}${innoCards()}${isGuest()?"":`<div class="fdlh"><b>📝 서부 메이트들의 독후감</b><span class="hint">최근 올라온 순</span></div><div id="fl">${flist()}</div>`}</div>${feedRail()}</div>${back}`;
   if(isGuest())return `${y27Cards()}${sitCards()}${innoCards()}${bestSec()}${back}`;
   return `${y27Cards()}${sitCards()}${innoCards()}${bestSec()}`+`<div id="fl">${flist()}</div>${back}`;
+}
+// ===== PC 피드 2단: 왼쪽 본문 + 오른쪽 고정 칸(이달의 책 · 나의 독서 · 실시간 베스트) =====
+const pcFeed=()=>{try{return matchMedia("(min-width:1280px)").matches}catch(e){return false}};
+try{matchMedia("(min-width:1280px)").addEventListener("change",()=>{if(view==="feed")render()})}catch(e){}
+function feedRail(){
+  const F=(typeof FEATS!=="undefined"&&FEATS[0])||null;
+  const month=F?`<div class="igb fdb"><div><small>${esc(F.per)} 이달의 책</small><b>${esc(F.title)}</b><span>${esc(F.author)}${F.pub?" · "+esc(F.pub):""}</span><div class="igbb"><button type="button" onclick="wrf(0)">✍️ 독후감 쓰기</button><button type="button" class="o" onclick="go('req');scrollTo(0,0)">필독서 더 보기</button></div></div>${F.cover?`<img src="${F.cover}" alt="">`:""}<i class="igs1">✦</i><i class="igs2">✦</i></div>`:"";
+  let mine="";
+  if(NAME&&!isGuest()){const y=new Date().getFullYear(),my=D.reviews.filter(r=>r.uid===NAME),yr=my.filter(r=>new Date(r.createdAt).getFullYear()===y).length,lk=D.likes.filter(l=>my.some(r=>r.id===l.reviewId)&&l.uid!==NAME).length,wn=(()=>{try{return wGet().length}catch(e){return 0}})();
+    mine=`<div class="fdme"><div class="fdmh"><b>📒 나의 독서</b><span class="hint">${y}년</span></div><div class="fdms"><div><b>${yr}</b><small>올해 독후감</small></div><div><b>${lk}</b><small>받은 공감</small></div><div><b>${wn}</b><small>찜한 책</small></div></div><div class="fdmb"><button type="button" onclick="go('write')">✍️ 독후감 쓰기</button>${my.length?`<button type="button" class="o" onclick="seeU(NAME)">내 독후감 보기</button>`:""}</div></div>`}
+  return `<aside class="fdr" aria-label="이달의 책·나의 독서·실시간 베스트">${month}${mine}${bestSec()}</aside>`;
 }const act=async(p,b)=>{try{await api(p,b);await load(1)}catch(e){if(e)alert(e.message||"처리하지 못했어요.")}};
 const tg=id=>{open[id]=!open[id];render()},tc=id=>{openC[id]=!openC[id];render()},lk=id=>act("/api/like",{id}),del=id=>confirm("이 독후감을 삭제할까요?")&&act("/api/delete",{id});
 function ac(e,id){e.preventDefault();const i=e.target.querySelector("input"),t=i.value.trim();if(!t)return false;i.value="";act("/api/comment",{id,text:t});return false}
