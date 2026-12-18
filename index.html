@@ -629,6 +629,7 @@ header{padding:14px 4px}
 .mt .hero h2{grid-area:h;margin:0 0 8px;font-size:16px;opacity:.9}
 .mt .hero .logo{grid-area:logo;margin:0;width:auto;align-self:center}.mt .hero .logo svg{width:92px;height:108px}
 .mt .hero .big{grid-area:big;font-size:44px}.mt .hero .big br{display:none}.mt .hero .slg{grid-area:slg;margin:12px 0 0}
+.mt .hero{padding:22px 44px!important}.mt .hero .logo svg{width:64px!important;height:76px!important}.mt .hero h2{font-size:14px!important;margin:0 0 4px!important}.mt .hero .big{font-size:34px!important}.mt .hero .slg{margin:6px 0 0!important}
 .mt .jump{display:none}
 .mt .sec,.mt .sup{background:var(--mc);border-radius:24px;padding:26px 24px;margin:0;box-shadow:0 2px 12px rgba(30,50,120,.06)}
 .mt .i-about{grid-column:span 2}.mt .i-rule{grid-column:span 4}
@@ -748,6 +749,7 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--snapTop,64px)}
 .wse{justify-content:center;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.7;padding:28px 10px!important;border-style:dashed!important}
 body.wsopen{overflow:hidden}
 
+.sfoot .skey{margin:6px 0 2px;padding:6px 10px;white-space:nowrap;font-size:11.5px;color:#8f9bcf;line-height:1.7}.sfoot .skey kbd{display:inline-block;min-width:18px;padding:0 4px;border:1px solid rgba(255,255,255,.22);border-radius:5px;font:700 10.5px/16px inherit;text-align:center;color:#dfe5ff;background:rgba(255,255,255,.06)}
 /* ===== 홈 대시보드 ===== */
 .dsh{display:grid;gap:12px;margin:18px 0 4px;min-width:0}
 .dsh-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 4px}
@@ -1253,8 +1255,8 @@ function tabbar(){
   const cur=view==="done"?"feed":view==="lock"?LOCK:view;
   const T=[["intro","홈",ICO.home],["req","서부 필독서",ICO.book],["write","쓰기",ICO.plus],["rank","메이트",ICO.medal],["feed","피드",ICO.feed]];
   return '<div class="sbrand pco" onclick="go(\'intro\')" title="홈으로 이동"><span class="lgx"><svg viewBox="0 0 410 480" aria-hidden="true"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg></span><b>서부<br><em>리딩 메이트</em></b></div>'+'<div class="tbi">'+T.map(([v,l,ic])=>v==="write"
-    ?`<button class="tb tw${cur===v?" on":""}${isGuest()?" tlk":""}" onclick="go('write')" aria-label="독후감 쓰기"><span class="plus">${ic}</span><i>${l}</i></button>`
-    :`<button class="tb${cur===v?" on":""}${isGuest()&&v==="rank"?" tlk":""}" onclick="go('${v}')">${ic}<i>${l}</i></button>`).join("")+'</div>'+'<div class="sfoot pco">'+(NAME?'<div class="sme">👤 <b>'+esc(NAME)+'</b>님</div>'+(window.ISADMIN?'<button class="sadm'+(view==="admin"?" on":"")+'" onclick="go(\'admin\')">🛠 관리자</button>':'')+'<button onclick="rcExport()">💾 백업 저장</button><label>📥 백업 합치기<input type="file" accept=".json" onchange="rcImport(this)" hidden></label>':'<div class="sme">👀 둘러보는 중</div>')+((()=>{try{return canInstall()||(isDesk()&&!isStandalone())}catch(e){return false}})()?'<button class="sapp" onclick="installApp()"><b>💻 PC 앱 설치</b><small>바탕화면에서 바로 실행</small></button>':'')+(NAME?'<button class="sout" onclick="logout()">🚪 로그아웃</button>':'<button class="sin" onclick="toLogin()">🔑 로그인</button>')+'</div>';
+    ?`<button class="tb tw${cur===v?" on":""}${isGuest()?" tlk":""}" onclick="go('write')" aria-label="독후감 쓰기" title="독후감 쓰기 (단축키 N)"><span class="plus">${ic}</span><i>${l}</i></button>`
+    :`<button class="tb${cur===v?" on":""}${isGuest()&&v==="rank"?" tlk":""}" onclick="go('${v}')" title="${l} (단축키 ${({intro:1,req:2,rank:3,feed:4})[v]})">${ic}<i>${l}</i></button>`).join("")+'</div>'+'<div class="sfoot pco">'+(NAME?'<div class="sme">👤 <b>'+esc(NAME)+'</b>님</div>'+(window.ISADMIN?'<button class="sadm'+(view==="admin"?" on":"")+'" onclick="go(\'admin\')">🛠 관리자</button>':'')+(window.ISADMIN?'<button onclick="rcExport()">💾 백업 저장</button><label>📥 백업 합치기<input type="file" accept=".json" onchange="rcImport(this)" hidden></label>':''):'<div class="sme">👀 둘러보는 중</div>')+((()=>{try{return canInstall()||(isDesk()&&!isStandalone())}catch(e){return false}})()?'<button class="sapp" onclick="installApp()"><b>💻 PC 앱 설치</b><small>바탕화면에서 바로 실행</small></button>':'')+'<div class="skey">⌨️ <kbd>1</kbd>–<kbd>4</kbd> 메뉴 · <kbd>N</kbd> 쓰기</div>'+(NAME?'<button class="sout" onclick="logout()">🚪 로그아웃</button>':'<button class="sin" onclick="toLogin()">🔑 로그인</button>')+'</div>';
 }
 // ── 관리자 화면: 직원 명단·가입 상태, 개인 코드 확인/복사/재발급, 가입자 차단/해제 (서버에서 관리자만 허용)
 let ADM=null,ADQ="",ADB=false;
@@ -1624,6 +1626,9 @@ let LOCK="write";
 // 서부 필독서 바로가기: 필독서 화면 맨 위의 '이달의 책'을 건너뛰고 서부 필독서 제목(분야 버튼)이 헤더 바로 아래 보이게
 function goReq(){go("req");const j=()=>{const e=document.querySelector(".rqh");if(e&&view==="req")scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:"instant"})};requestAnimationFrame(j);setTimeout(j,120)}
 function goMate(t){rtab=t;go("rank");const j=()=>{const e=document.getElementById("rkx");if(e&&view==="rank")scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:"instant"})};requestAnimationFrame(j);Promise.all([loadMates(),loadCards()]).then(()=>{setTimeout(j,60);setTimeout(j,700)})}
+// ===== PC 단축키: 1 홈 · 2 서부 필독서 · 3 메이트 · 4 피드 · N 쓰기 (글을 입력하는 중이거나 창이 열려 있으면 동작하지 않음) =====
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!matchMedia("(min-width:1024px)").matches)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(!NAME&&!isGuest())return;if(view==="login"||view==="join"||document.getElementById("wsm")||document.querySelector(".cnv,#lgm[style*=flex]"))return;
+  const v={"1":"intro","2":"req","3":"rank","4":"feed",n:"write",N:"write","ㅜ":"write"}[e.key];if(!v||v===view)return;e.preventDefault();go(v)});
 function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();uiw()}scrollTo(0,0);const A=$("#app");A.classList.remove("vin");void A.offsetWidth;A.classList.add("vin")}
 const LOGIN_LOGO='<svg viewBox="0 0 410 480" aria-hidden="true"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg>';
 const lerr=m=>{const e=$("#lerr");if(e){e.textContent=m||"";e.style.display=m?"block":"none"}};
