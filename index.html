@@ -1410,22 +1410,29 @@ async function fillMeta(det){
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.rq")&&d.open)fillMeta(d)},true);
 function wr(g,s,k){const S=REQ[g].s[s],t=S.b[k];try{localStorage.removeItem("rcdraft")}catch(e){}go("write");B.cover=BIMG[S.ids[k]]||"";$("#fb").value=t;if(META[t])$("#fa").value=META[t][0];$("#fc").value=["Basic","신규입사자 필독서"].includes(REQ[g].g)?"자기계발":"경영/리더십";uiw()}
-// 오디오북(현대지성 공식 유튜브 · 모두 퍼가기 허용 확인) — 목록을 바꾸려면 여기만 고치세요
+// 오디오북(현대지성 공식 유튜브, 천로역정만 CTS · 모두 퍼가기 허용 확인) — 목록을 바꾸려면 여기만 고치세요
 const AUDIOS=[
  {id:"eSmg6w0fFv0",t:"자기관리론",s:"데일 카네기"},
  {id:"cFclHBkdi30",t:"인생경영론",s:"데일 카네기"},
+ {id:"XEG-qtqJ-Lw",t:"디즈니 리더십 수업",s:"댄 코커렐"},
  {id:"ymHPHycMQkE",t:"아웃풋X성과도감",s:"일잘러의 꿀팁"},
+ {id:"ILFX2fnZM2c",t:"나사는 어떻게 일하는가",s:"NASA의 일하는 방식"},
  {id:"ALfNVsOlVB0",t:"부자의 조건",s:"브라이언 트레이시"},
  {id:"qU4IFaCSs0M",t:"사람을 얻는 지혜",s:"발타자르 그라시안"},
  {id:"M3u8sRb7Z_o",t:"회복탄력성의 뇌과학",s:"1부 · 무너지지 않는 사람들"},
- {id:"xOAkmq6LHqI",t:"손자병법",s:"1부 · 이겨놓고 싸우는 지혜"},
+ {id:"hiBcUlHsFxQ",t:"드디어 만나는 심리학 수업",s:"심리학 입문 · 전체 듣기"},
  {id:"E0xP6fajZuM",t:"자기 신뢰",s:"랄프 왈도 에머슨"},
- {id:"tlVzfuN-c7k",t:"명상록",s:"마르쿠스 아우렐리우스"},
+ {id:"lTrWRFSH2bs",t:"인생 처음 세계사 수업",s:"하룻밤에 읽는 교양 세계사"},
+ {id:"f5T1nKGlpsQ",t:"해밀턴의 그리스 로마 신화",s:"1편 · 서양 사상의 원천"},
  {id:"_IQvyxxoNgM",t:"인생의 짧음에 대하여",s:"세네카 · 1부"},
+ {id:"9zs8SmbKxgs",t:"천로역정",s:"존 번연 · 오디오 드라마",ch:"CTS크리스천아카데미"},
+ {id:"IyFJlFFVHMo",t:"사람은 무엇으로 사는가",s:"레프 톨스토이"},
+ {id:"PtvwhKt5S1E",t:"톨스토이 고백록",s:"레프 톨스토이"},
+ {id:"fUH57Wzep6o",t:"에피쿠로스의 쾌락",s:"에피쿠로스"},
  {id:"-ro1cM0WzQ4",t:"예민해서 힘들 땐 뇌과학",s:"마음 다스리기"},
  {id:"D9ms5ToxNEo",t:"월든",s:"헨리 데이비드 소로"}];
 let igOn=false,igI=0;
-const igTx=A=>`<span>🎧 《${esc(A.t)}》 오디오북</span><span>${esc(A.s)} · 현대지성</span>`;
+const igTx=A=>`<span>🎧 《${esc(A.t)}》 오디오북</span><span>${esc(A.s)} · ${esc(A.ch||"현대지성")}</span>`;
 function igCmd(fn){const f=document.querySelector("#igav iframe");if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:[]}),"*")}
 function igUi(){const p=$("#igap"),b=$("#igab"),r=$("#igtr");if(p)p.textContent=igOn?"❚❚":"▶";if(b){b.setAttribute("aria-pressed",igOn);b.classList.toggle("on",igOn)}if(r)r.innerHTML=igTx(AUDIOS[igI])+igTx(AUDIOS[igI]);document.querySelectorAll(".igk").forEach((k,i)=>{k.classList.toggle("on",i===igI);k.classList.toggle("pl",i===igI&&igOn)})}
 function igLoad(){const v=$("#igav");if(!v)return;const A=AUDIOS[igI];v.innerHTML=`<iframe src="https://www.youtube.com/embed/${A.id}?autoplay=1&playsinline=1&enablejsapi=1&rel=0" title="${esc(A.t)} 오디오북" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;v.hidden=false;igOn=true}
