@@ -1840,7 +1840,7 @@ function wri(id){const b=BOOKS[id];if(!b)return;try{localStorage.removeItem("rcd
 function flist(){
   const q=nz(fq),lc=r=>D.likes.filter(l=>l.reviewId===r.id).length;
   const L=D.reviews.filter(r=>(cat==="전체"||r.cat===cat)&&(!q||nz([r.book,r.author,r.uid,r.headline,(r.tags||[]).join(" ")].join(" ")).includes(q))).sort(fs==="like"?(a,b)=>lc(b)-lc(a)||b.createdAt-a.createdAt:(a,b)=>b.createdAt-a.createdAt);
-  return L.length?L.map(post).join(""):'<div class="empty">'+(q?"검색 결과가 없어요.":"아직 독후감이 없어요.<br>첫 번째 독후감을 올려보세요 ✍️")+'</div>';
+  return L.length?L.map(post).join(""):q?'<div class="empty">검색 결과가 없어요.</div>':"";
 }
 function fl(){$("#fl").innerHTML=flist()}
 function rl(){$("#rl").innerHTML=rlist();document.querySelectorAll("details.rq[open]").forEach(fillMeta)}
