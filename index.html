@@ -519,7 +519,7 @@ body.nolog header+div{display:none}
 .bchips .chip{width:100%;padding:9px 4px;font-size:13px;text-align:center;white-space:nowrap}
 @media (min-width:641px){.bchips{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .bestl{list-style:none;margin:0 16px;padding:6px 14px;background:var(--panel);border-radius:20px;border:1px solid var(--line)}
-.bestl li{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}.bestl li:last-child{border-bottom:0}
+.bestl li{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}.bestl li:last-child{border-bottom:0}.bestl:not(.open) li:nth-child(n+5){display:none}.bestl:not(.open) li:nth-child(4){border-bottom:0}.bmore{display:block;width:calc(100% - 32px);margin:8px 16px 0;padding:11px;border-radius:14px;background:var(--panel);color:var(--fg);font-weight:700;font-size:13px;border:1px solid var(--line);cursor:pointer}.bmore:hover{border-color:#a78bfa}
 .brk{flex:0 0 24px;text-align:center;font-weight:900;font-size:15px;color:var(--sub)}.brk.top{color:#f28c4a;font-size:17px}
 .bcv img{display:block;width:44px;height:64px;object-fit:cover;border-radius:3px;box-shadow:2px 3px 8px rgba(20,30,80,.2);background:var(--line)}
 .binfo{flex:1;min-width:0;display:grid;gap:2px}
@@ -1930,10 +1930,11 @@ function bestRow(x){return `<li><span class="brk${x.rank<=3?" top":""}">${x.rank
 function bestSec(){const d=BEST[bestCat];
   return `<div class="bestw"><div class="sith"><b>📈 실시간 베스트 도서</b><span class="bym">${esc((d&&d.ym)||kstYm())} 기준</span><span class="hint">분야별 TOP 10 · 알라딘 월간 베스트 기준</span></div>
   <div class="chips bchips">${BCATS.map(([k,l])=>`<button class="chip${k===bestCat?" on2":""}" onclick="pickBest('${k}')">${l}</button>`).join("")}</div>
-  <ol class="bestl">${d?(d.items&&d.items.length?d.items.map(bestRow).join(""):'<li class="bmsg">지금은 베스트 목록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</li>'):'<li class="bmsg">베스트 도서를 불러오는 중…</li>'}</ol></div>`}
+  <ol class="bestl${bestOpen?" open":""}">${d?(d.items&&d.items.length?d.items.map(bestRow).join(""):'<li class="bmsg">지금은 베스트 목록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</li>'):'<li class="bmsg">베스트 도서를 불러오는 중…</li>'}</ol>${d&&d.items&&d.items.length>4?`<button type="button" class="bmore" onclick="bestMore()" aria-expanded="${bestOpen}">${bestOpen?"접기 ▲":`${d.items.length-4}권 더 보기 ▼`}</button>`:""}</div>`}
+let bestOpen=false;function bestMore(){bestOpen=!bestOpen;swapBest()}
 const swapBest=()=>{const el=document.querySelector(".bestw");if(el)el.outerHTML=bestSec()};
 async function loadBest(k){if(BEST[k])return;try{const r=await fetch("/api/best?cat="+k);const j=await r.json();BEST[k]=j&&j.items?j:{items:[]}}catch(e){BEST[k]={items:[]}}if(view==="feed"&&k===bestCat)swapBest()}
-function pickBest(k){bestCat=k;swapBest();loadBest(k)}
+function pickBest(k){bestCat=k;bestOpen=false;swapBest();loadBest(k)}
 function wrb(o){try{localStorage.removeItem("rcdraft")}catch(e){}go("write");B.cover=o.c||"";$("#fb").value=o.t;$("#fa").value=o.a||"";uiw()}
 function feed(){
   const back='<div class="rqnav fdtop"><button onclick="window.scrollTo({top:0,behavior:\'smooth\'})">↑ 처음으로</button></div>';
