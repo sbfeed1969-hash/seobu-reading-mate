@@ -117,7 +117,6 @@ button:active:not(:disabled){transform:scale(.98)}
   <p class="small sub" id="lawE" lang="en"></p>
   <p id="lawS"></p>
   <div id="qs"></div>
-  <div class="sum"><span id="sumA"></span><b id="sumB"></b></div>
   <p id="warn" class="lo" role="status"></p>
   <div class="nav"><button id="prev">이전</button><button class="go" id="next">다음</button></div>
   <details><summary>법칙 번호로 이동</summary><div class="jump" id="jump"></div></details>
@@ -177,13 +176,10 @@ function intro(){$("name").value=S.name;$("self").value=S.self;$("start").textCo
 function status(){
   const i=S.cur,n=answered();
   $("cnt").textContent="응답 "+n+" / 63";$("prog").style.width=n/63*100+"%";
-  const s=S.a[i].reduce((p,c)=>p+(c||0),0);
-  $("sumA").textContent=full(i)?"합계 "+s+"점 + 1":"세 문항에 모두 답하면 점수가 나옵니다";
-  $("sumB").textContent=full(i)?"나의 점수 "+(s+1)+"점":"";
   $("jump").innerHTML=L.map((l,k)=>`<button data-k="${k}" class="${full(k)?"done":""}" ${k===i?'aria-current="step"':""} aria-label="${k+1}번 ${l[0]}${full(k)?", 완료":""}">${k+1}</button>`).join("");
 }
 function quiz(i){
-  S.cur=i;save();const l=L[i];
+  clearTimeout(AUTO);S.cur=i;save();const l=L[i];
   $("pos").textContent="법칙 "+(i+1)+" / 21";
   $("lawT").textContent=(i+1)+". "+l[0];$("lawE").textContent=l[1];$("lawS").textContent=l[2];
   $("qs").innerHTML=l[3].map((q,j)=>`<fieldset><legend>${j+1}) ${q}</legend><div class="opts">${O.map((o,v)=>`<label><input type="radio" name="q${j}" value="${v}" ${S.a[i][j]===v?"checked":""}><b>${v}</b>${o}</label>`).join("")}</div></fieldset>`).join("");
@@ -231,7 +227,9 @@ const mark=()=>document.querySelectorAll("#qs fieldset").forEach((f,j)=>f.classL
 $("qs").onchange=e=>{const j=+e.target.name[1];S.a[S.cur][j]=+e.target.value;save();$("warn").textContent="";status();mark();
   if(matchMedia("(max-width:560px)").matches){const nx=S.a[S.cur].findIndex(x=>x===null),f=document.querySelectorAll("#qs fieldset")[nx>=0?nx:j];
     if(nx>=0&&f)setTimeout(()=>{const y=f.getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},180);
-    else setTimeout(()=>$("next").scrollIntoView({block:"nearest"}),100)}};
+    else setTimeout(()=>$("next").scrollIntoView({block:"nearest"}),100)}
+  if(full(S.cur)&&!edit&&S.cur<20){clearTimeout(AUTO);const at=S.cur;$("next").textContent="다음 법칙으로 ›";AUTO=setTimeout(()=>{if(S.cur===at&&!edit&&view_quiz())quiz(at+1)},matchMedia("(max-width:560px)").matches?900:700)}};
+let AUTO=0;const view_quiz=()=>!$("quiz").hidden;
 $("prev").onclick=()=>{edit=false;S.cur?quiz(S.cur-1):intro()};
 $("next").onclick=next;
 $("jump").onclick=e=>{const b=e.target.closest("button");if(b)quiz(+b.dataset.k)};
