@@ -1085,7 +1085,11 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   .rfr>span{font-size:14px}
 }
 .wtl .hint{flex:1;min-width:120px;text-align:center;font-size:12.5px}.wtl .wdw{margin-left:auto}@media (max-width:640px){.wtl .hint{order:3;flex-basis:100%;text-align:left}.wtl .wdw{margin-left:0;flex:1}}
-.mine{padding-top:18px}.mnh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mnc{margin:6px 0 10px;display:flex;gap:8px}
+.mine{padding-top:18px}.mnh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.mnc{display:flex;gap:8px;margin:4px 0 14px;padding:0 4px;background:none;border:0}
+.mine #fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start;padding:0}
+.mine #fl>.post{margin:0;max-width:640px;width:100%;border:1px solid var(--line)}
+.mine #fl>.empty{grid-column:1/-1;max-width:none}
+@media (max-width:640px){.mine #fl{grid-template-columns:1fr}.mine #fl>.post{max-width:none}}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
