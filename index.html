@@ -1074,6 +1074,16 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   .rb{transition:background .15s}.rb:hover{background:rgba(124,58,237,.05)}
   .mtc[role=button]:hover .mtgo{text-decoration:underline}
 }
+/* PC 독후감 쓰기: 작성 공간 넓히기 */
+@media (min-width:1024px){
+  body.writing .wrap{max-width:min(1560px,100%)}
+  body.writing .form,body.writing .wf{max-width:min(1480px,100%)}
+  .wf{grid-template-columns:minmax(0,1fr) 320px}
+  .rfr{grid-template-columns:110px minmax(0,1fr)}
+  .rfr textarea{min-height:200px!important;padding:14px 16px;font-size:16px;line-height:1.75}
+  .rfr textarea::placeholder{font-size:14px}
+  .rfr>span{font-size:14px}
+}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
