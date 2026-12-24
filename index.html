@@ -1131,6 +1131,13 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   .carw .c:not(.cover):not(.q) p{padding-left:12px}
   .carw .c::-webkit-scrollbar{width:6px}.carw .c::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:6px}
 }
+.wfmt{display:flex;flex-direction:row!important;margin:0 0 8px!important;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin:0 0 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);position:sticky;top:62px;z-index:5}
+.wfmt button{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wfmt button:hover{border-color:#a78bfa;background:#f5f3ff}.wfmt button:active{transform:scale(.96)}
+.wfl{font-size:12px;font-weight:800;color:#7c3aed;margin-right:2px}.wfh{flex:1;min-width:160px;font-size:12px;color:var(--sub);text-align:right}
+@media (max-width:640px){.wfmt{top:60px;gap:5px;padding:7px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.wfmt::-webkit-scrollbar{display:none}.wfmt button{flex:0 0 auto;width:auto;height:38px;padding:0 11px;font-size:12.5px}.wfl{display:none}.wfh{display:none}}
+@media (min-width:1024px){.wfmt{top:14px}}
+.rfx b{font-weight:800;color:#1d4ed8}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -2010,6 +2017,21 @@ const DF=["fb","fa","fp","fper","fpos","fd","fc","f_want","f_summary","f_remembe
 function saveDraft(){try{const d={};DF.forEach(i=>{const e=$("#"+i);if(e)d[i]=e.value});d.cover=B.cover||"";d.isbn=B.isbn||"";d.t=Date.now();localStorage.setItem("rcdraft",JSON.stringify(d));dvShow(d.t,1)}catch(e){}}
 const dvTm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"});
 function dvShow(t,auto){const e=$("#wsv");if(e)e.textContent=(auto?"자동 저장됨":"저장했어요")+" · "+dvTm(t)}
+let FT=null;
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.tagName==="TEXTAREA"&&/^f_/.test(t.id))FT=t});
+document.addEventListener("keydown",e=>{const t=e.target;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="b"&&t&&t.tagName==="TEXTAREA"&&/^f_/.test(t.id)){e.preventDefault();FT=t;fmtDo("b")}});
+function fmtDo(k){const t=FT&&document.body.contains(FT)?FT:$("#f_summary");if(!t){return}if(document.activeElement!==t&&!FT){wToast("글을 쓸 칸을 먼저 눌러 주세요");return}
+  let v=t.value,a=t.selectionStart,b=t.selectionEnd,ns=a,ne=b;
+  if(k==="b"){const sel=v.slice(a,b);
+    if(sel.length>=4&&sel.startsWith("**")&&sel.endsWith("**")){v=v.slice(0,a)+sel.slice(2,-2)+v.slice(b);ne=b-4}
+    else if(v.slice(a-2,a)==="**"&&v.slice(b,b+2)==="**"&&a!==b){v=v.slice(0,a-2)+sel+v.slice(b+2);ns=a-2;ne=b-2}
+    else if(a===b){v=v.slice(0,a)+"****"+v.slice(a);ns=ne=a+2}
+    else{v=v.slice(0,a)+"**"+sel+"**"+v.slice(b);ns=a;ne=b+4}}
+  else{const P={star:"★ ",dot:"• ",check:"✔ ",idea:"💡 "},ls=v.lastIndexOf("\n",a-1)+1,le0=v.indexOf("\n",b),le=le0<0?v.length:le0,L=v.slice(ls,le).split("\n");
+    const re=k==="num"?/^\d+\.\s/:new RegExp("^"+P[k].trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s?"),has=L.every(l=>!l.trim()||re.test(l));
+    let n=0;const O=L.map(l=>{if(has)return l.replace(re,"");if(!l.trim())return l;l=l.replace(/^(\d+\.|[★•✔]|💡)\s?/,"");n++;return(k==="num"?n+". ":P[k])+l}).join("\n");
+    v=v.slice(0,ls)+O+v.slice(le);ns=ls;ne=ls+O.length}
+  t.value=v;t.focus();t.setSelectionRange(ns,ne);t.dispatchEvent(new Event("input",{bubbles:true}))}
 function saveNow(){if(!DF.some(i=>(($("#"+i)||{}).value||"").trim()&&!["fd","fpos","fper","fc"].includes(i))){wToast("저장할 내용이 아직 없어요");return}saveDraft();wToast("💾 중간 저장했어요 · 나갔다 와도 이어 쓸 수 있어요");dvShow(Date.now(),0)}
 function dvInit(){try{const d=JSON.parse(localStorage.getItem("rcdraft")||"null");const e=$("#wsv");if(e)e.textContent=d&&d.t?"이어 쓰던 글을 불러왔어요 · "+dvTm(d.t):"쓰는 내용은 자동으로 저장돼요"}catch(e){}}
 ["pagehide","visibilitychange"].forEach(ev=>addEventListener(ev,()=>{if(view==="write"&&(ev==="pagehide"||document.visibilityState==="hidden"))saveDraft()}));
@@ -2148,7 +2170,8 @@ const bimon=()=>{const d=new Date(),y=d.getFullYear(),a=d.getMonth()-d.getMonth(
 function fmHead(rows){return `<div class="rfg">${rows.map(([l,x,w])=>`<div class="rfp${w?" rfw":""}"><span>${l}</span>${x}</div>`).join("")}</div>`}
 function fmView(r){const F=r.form||{},d=x=>`<div class="rfx">${esc(x||"")}</div>`;
   return `<div class="rfv">${fmHead([["소 속",d(F.dept)],["직 급",d(F.pos)],["이 름",d(F.name||r.uid)],["정리일",d(F.date)],["도서명",d(r.book),1],["저 자",d(r.author)],["출판사",d(F.publisher||r.publisher)],["읽은 기간",d(F.period),1]])}
-  <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s])=>`<div class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><div class="rfx">${esc(F[k]||"")}</div></div>`).join("")}</div></div>`}
+  <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s])=>`<div class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><div class="rfx">${rich(F[k]||"")}</div></div>`).join("")}</div></div>`}
+const rich=s=>esc(s).replace(/\*\*([\s\S]+?)\*\*/g,"<b>$1</b>");
 // ===== 독후감 파일 올리기: 엑셀(xlsx)·워드(docx) 양식은 칸을 읽어 자동 채움, 모든 파일은 첨부(직원 전용 DB rc_files, 올리기 버튼을 누를 때 저장) =====
 let FUP=null;
 const ldJs=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=()=>ok(window[g]);s.onerror=no;document.head.appendChild(s)});
@@ -2188,7 +2211,8 @@ const bmLabel=k=>{const [y,m]=k.split("-");return y+"년 "+(+m)+"~"+(+m+1)+"월"
 function zipBox(){const R0=(D&&D.reviews)||[],ks=[...new Set(R0.map(r=>bmKey(r.createdAt)))].sort().reverse();if(!ks.length)return "";
   return `<div class="wzip"><b>📦 독후감 모아 받기 (취합용)</b><small>기간을 고르면 그 기간 독후감을 zip 하나로 받아요 · 올린 한글 파일은 원본 그대로, 모든 독후감은 워드(docx) 양식으로 · 목록(엑셀용) 포함</small><div class="wzr"><select id="zk" aria-label="기간">${ks.map(k=>`<option value="${k}">${bmLabel(k)} · ${R0.filter(r=>bmKey(r.createdAt)===k).length}편</option>`).join("")}</select><button type="button" class="btn" id="zb" onclick="rcZip()">zip으로 받기</button></div><div class="hint" id="zst"></div></div>`}
 const xe=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
-const wP=(s,b,c,sz)=>String(s==null?"":s).split("\n").map(l=>`<w:p><w:pPr><w:spacing w:after="0" w:line="300" w:lineRule="auto"/>${c?'<w:jc w:val="center"/>':""}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>${b?"<w:b/>":""}<w:sz w:val="${sz||20}"/></w:rPr><w:t xml:space="preserve">${xe(l)}</w:t></w:r></w:p>`).join("");
+const wRun=(t,b,sz)=>t?`<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>${b?"<w:b/>":""}<w:sz w:val="${sz||20}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`:"";
+const wP=(s,b,c,sz)=>String(s==null?"":s).split("\n").map(l=>`<w:p><w:pPr><w:spacing w:after="0" w:line="300" w:lineRule="auto"/>${c?'<w:jc w:val="center"/>':""}</w:pPr>${l.split(/(\*\*[^*]+\*\*)/).map(t=>/^\*\*[^*]+\*\*$/.test(t)?wRun(t.slice(2,-2),1,sz):wRun(t,b,sz)).join("")||wRun(" ",b,sz)}</w:p>`).join("");
 const wC=(s,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:""}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:""}<w:vAlign w:val="${o.top?"top":"center"}"/></w:tcPr>${wP(s,!!o.fill,!!o.fill)}</w:tc>`;
 const wT=(grid,rows)=>{const bd=["top","left","bottom","right","insideH","insideV"].map(x=>`<w:${x} w:val="single" w:sz="8" w:space="0" w:color="1F2A44"/>`).join("");return `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(g=>`<w:gridCol w:w="${g}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`};
 const wR=(cells,h)=>`<w:tr>${h?`<w:trPr><w:trHeight w:val="${h}"/></w:trPr>`:""}${cells}</w:tr>`;
@@ -2234,6 +2258,7 @@ function form(){const dept=window.MYDEPT||lsg("rcdept");
     ["저 자",`<input id="fa" maxlength="80">`],["출판사",`<input id="fp" maxlength="60">`],
     ["읽은 기간",`<input id="fper" value="${bimon()}" maxlength="40">`,1]])}
     <div id="res" class="bsw" role="listbox" aria-label="책 검색 결과"></div><input type="hidden" id="fc" value="">
+    <div class="wfmt" id="fbar" role="toolbar" aria-label="글 서식"><span class="wfl">서식</span><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('b')" title="굵게 (Ctrl+B)"><b>B</b> 굵게</button><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('star')" title="별표">★ 별표</button><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('dot')" title="글머리 기호">• 글머리</button><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('num')" title="번호 매기기">1. 번호</button><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('check')" title="체크">✔ 체크</button><button type="button" onmousedown="event.preventDefault()" onclick="fmtDo('idea')" title="핵심">💡 핵심</button><span class="wfh" id="fbh">칸을 누르고 글자를 드래그한 뒤 <b>B</b>를 눌러 보세요</span></div>
     <div class="rft"><div class="rfh"><span>구분</span><span>내용</span></div>${FMS.map(([k,l,s,h])=>`<label class="rfr"><span>${l}${s?`<small>(${s})</small>`:""}</span><textarea id="f_${k}" style="min-height:${h}px" placeholder="${esc(fmGuide(k))}"></textarea></label>`).join("")}</div><label class="fuz" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');fuPick(event.dataTransfer)"><input type="file" accept=".xlsx,.xls,.docx,.hwp,.hwpx,.pdf,image/*" onchange="fuPick(this)" hidden><b>📎 작성한 독후감 파일 올리기</b><small>엑셀·워드 양식은 위 칸이 자동으로 채워지고, 한글·PDF·사진은 첨부돼요 · 5MB까지</small></label><div id="fu"></div></section>
   <div class="wbar"><div style="flex:1"><div class="hint" id="wst">작성 진행도 0%</div><div class="wpb"><i id="wpi"></i></div></div><button class="btn dim" id="wsub" onclick="sub()">독후감 올리기</button></div>
   ${zipBox()}
@@ -2302,7 +2327,7 @@ async function sub(){
   try{localStorage.setItem("rcpos",F.pos);if(F.dept)localStorage.setItem("rcdept",F.dept)}catch(e){}
   const cards=[["회사 적용점",F.company],["개인 적용점",F.personal]].filter(x=>x[1]).map(x=>x[0]+"\n"+x[1]);
   let files=[];if(FUP){try{const up=await api("/api/file",{name:FUP.name,mime:FUP.mime,size:FUP.size,b64:FUP.b64});if(!up||!up.id)throw 0;files=[{id:up.id,name:FUP.name,size:FUP.size,mime:FUP.mime}]}catch(e){alert("첨부파일을 올리지 못했어요. 파일을 빼고 다시 올리거나 잠시 후 시도해 주세요.");return}}
-  try{await api("/api/review",{files,book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F});FUP=null;try{localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=mr?mr.id:"";view="done";render();scrollTo(0,0)}
+  try{await api("/api/review",{files,book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).replace(/\*\*/g,"").slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F});FUP=null;try{localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=mr?mr.id:"";view="done";render();scrollTo(0,0)}
   catch(e){if(e)alert("올리지 못했어요.")}
 }
 // ===== 앱 시작 화면 (홈 화면 앱으로 열 때 · 미리보기: 주소 뒤 ?splash=1) =====
