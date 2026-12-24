@@ -1152,6 +1152,11 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
 .ft-dg .dgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}.ft-dg .dgt b{font-size:15px;font-weight:800}.ft-dg .dgt small{font-size:12px;font-weight:500;color:#7c6bb0}
 .ft-dg .dga{font-size:22px;font-weight:400;opacity:.6}
 .ft-act .ft-dg:hover{background:#ede9fe}.ft-act .ft-dg:active{transform:scale(.98)}
+.adm1{position:relative}.adm1:not([data-n="0"])::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}
+.anew{margin:12px 0 16px;padding:14px;border-radius:16px;background:#fff7ed;border:1px solid #fed7aa}
+.anh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.anh em{font-style:normal;background:#ef4444;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.anr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:11px 12px;margin:0 0 6px;border-radius:12px;border:1px solid #fde4c8;background:#fff;min-height:46px;cursor:pointer;font-size:14px}.anr:hover{border-color:#fb923c}.anr small{color:#9a6b3a;white-space:nowrap}.anr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anb{margin-top:6px}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -1386,6 +1391,7 @@ function adminV(){
   if(ADM.err)return `<div class="adm"><h2>🛠 관리자</h2><p class="hint">${esc(ADM.err)}</p><button class="btn g" onclick="ADM=null;render()">다시 불러오기</button></div>`;
   const T=ADM.roster.length,J=ADM.roster.filter(r=>r.j).length,Bk=ADM.roster.filter(r=>r.b).length+ADM.extra.filter(r=>r.b).length;
   return `<div class="adm"><div class="admh"><h2>🛠 관리자</h2><button class="btn g" onclick="ADM=null;render()">새로고침</button></div>
+  ${admNewBox()}
   <div class="ast3"><div><b>${T}</b><small>직원 명단</small></div><div><b>${J}</b><small>가입함</small></div><div><b>${T-J}</b><small>미가입</small></div><div><b>${Bk}</b><small>차단됨</small></div></div>
   <p class="hint">개인 코드는 본인에게만 따로 전달해 주세요. 재발급하면 예전 코드는 바로 못 써요. (이미 가입한 사람은 영향 없음)</p>
   <input class="admq" type="search" placeholder="이름·부서·코드 검색" value="${esc(ADQ)}" oninput="ADQ=this.value;admDraw()">
@@ -1684,7 +1690,7 @@ async function load(force){
   if(isGuest()){if(view==="login"||view==="join")view="feed";if(force)render();return}
   if(!NAME){if(force||(view!=="login"&&view!=="join")){view=JOIN?"join":"login";render()}return}
   let nd;try{nd=await api("/api/data")}catch(e){return}
-  const same=JSON.stringify(nd)===JSON.stringify(D);D=nd;
+  const same=JSON.stringify(nd)===JSON.stringify(D);const od=D;D=nd;try{admNotify(od)}catch(e){}
   if(NAME&&!isGuest())setTimeout(()=>{cnFont();loadCards();loadMates()},300); // 메이트 탭 미리 준비
   if(same&&!force)return; // 새 글·공감·댓글이 없으면 화면을 다시 그리지 않음(넘기던 카드 위치 유지)
   const a=document.activeElement;if(!force&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
@@ -1735,7 +1741,22 @@ function wOpen(){if(document.getElementById("wsm"))return;const wFrom=document.a
   wShut=cnvBack(()=>{removeEventListener("keydown",kd);m.remove();document.body.classList.remove("wsopen");wShut=null;try{wFrom&&wFrom.isConnected&&wFrom.focus({preventScroll:true})}catch(e){}});const q=m.querySelector(".wsq");if(q)q.focus({preventScroll:true})}
 function wClose(){if(wShut)wShut()}
 function wWr(i){const w=wGet()[i];if(!w)return;wClose();go("write");setTimeout(()=>{const fb=$("#fb");if(!fb)return;fb.value=w.t;if(window.B&&wImg(w))B.cover=wImg(w);if(w.a&&$("#fa"))$("#fa").value=w.a;try{uiw()}catch(e){}},60)}
-function navHtml(){const L=view==="login"||view==="join";return (L?"":wBtn())+(window.ISADMIN&&!L?'<button class="lo adm1" onclick="go(\'admin\')" aria-label="관리자">🛠</button>':"")+(NAME&&!L?'<button class="lo" onclick="logout()" aria-label="로그아웃">로그아웃</button>':isGuest()&&!L?'<button class="lo lin" onclick="toLogin()">🔑 로그인</button>':"")}
+// ===== 관리자 알림: 직원이 독후감을 올리면 🛠 버튼에 숫자, 화면 안내, (허용 시) 브라우저 알림 =====
+const admSeenGet=()=>{let t=+localStorage.getItem("admSeen");if(!t){t=Date.now();localStorage.setItem("admSeen",t)}return t};
+const admNew=()=>window.ISADMIN?(D.reviews||[]).filter(r=>r.uid!==NAME&&r.createdAt>admSeenGet()).sort((a,b)=>b.createdAt-a.createdAt):[];
+function admBadge(){const n=window.ISADMIN?admNew().length:0;document.querySelectorAll(".adm1").forEach(b=>b.setAttribute("data-n",n>99?"99+":n));
+  const t=document.title.replace(/^\(\d+\+?\)\s*/,"");document.title=n?`(${n}) ${t}`:t}
+function admNotify(od){if(!window.ISADMIN||!od||!od.reviews)return;const had=new Set(od.reviews.map(r=>r.id)),fresh=(D.reviews||[]).filter(r=>!had.has(r.id)&&r.uid!==NAME);
+  admBadge();if(!fresh.length)return;const r=fresh[0],m=`📚 ${r.uid} 님이 독후감을 올렸어요 · 〈${r.book}〉`+(fresh.length>1?` 외 ${fresh.length-1}건`:"");
+  toastA(m);try{if("Notification"in window&&Notification.permission==="granted")new Notification("새 독후감",{body:m.replace("📚 ",""),icon:"icon-192.png"})}catch(e){}
+  if(view==="admin")render()}
+function admSeenAll(){localStorage.setItem("admSeen",Date.now());admBadge();if(view==="admin")render()}
+async function admAsk(){try{const p=await Notification.requestPermission();toastA(p==="granted"?"브라우저 알림을 켰어요":"알림이 허용되지 않았어요");}catch(e){toastA("이 브라우저는 알림을 지원하지 않아요")}if(view==="admin")render()}
+function admNewBox(){const L=admNew(),can="Notification"in window,gr=can&&Notification.permission==="granted";
+  return `<div class="anew"><div class="anh"><b>🔔 새 독후감 <em>${L.length}</em></b>${L.length?'<button class="btn g" onclick="admSeenAll()">모두 확인</button>':""}</div>
+  ${L.length?L.slice(0,20).map(r=>`<button class="anr" onclick="admSeenAll();seeU('${esc(r.uid).replace(/'/g,"")}',new Date(${r.createdAt}).getFullYear())"><span><b>${esc(r.uid)}</b> · 〈${esc(r.book)}〉</span><small>${new Date(r.createdAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small></button>`).join(""):'<p class="hint">확인하지 않은 새 독후감이 없어요.</p>'}
+  ${can&&!gr?'<button class="btn g anb" onclick="admAsk()">🔔 이 기기에서 바로 알림 받기</button>':gr?'<p class="hint">🔔 이 기기에서 알림을 받고 있어요. (사이트를 열어 둔 동안)</p>':""}</div>`}
+function navHtml(){const L=view==="login"||view==="join";return (L?"":wBtn())+(window.ISADMIN&&!L?'<button class="lo adm1" data-n="'+admNew().length+'" onclick="go(\'admin\')" aria-label="관리자">🛠</button>':"")+(NAME&&!L?'<button class="lo" onclick="logout()" aria-label="로그아웃">로그아웃</button>':isGuest()&&!L?'<button class="lo lin" onclick="toLogin()">🔑 로그인</button>':"")}
 let LOCK="write";
 // 소개의 격월/연간 우수 메이트 버튼: 메이트 탭으로 가서 카드뉴스를 건너뛰고 해당 메이트 목록(#rkx)이 헤더 바로 아래 보이게(자료가 늦게 와 높이가 바뀌어도 다시 맞춤)
 // 서부 필독서 바로가기: 필독서 화면 맨 위의 '이달의 책'을 건너뛰고 서부 필독서 제목(분야 버튼)이 헤더 바로 아래 보이게
