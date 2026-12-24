@@ -1089,7 +1089,31 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
 .mine #fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start;padding:0}
 .mine #fl>.post{margin:0;max-width:640px;width:100%;border:1px solid var(--line)}
 .mine #fl>.empty{grid-column:1/-1;max-width:none}
+@media (min-width:1024px){.mine #fl>.post:has(.rfv){grid-column:1/-1;max-width:980px;margin:0 auto}
+.mine #fl>.post:has(.rfv)>*{min-width:0}.post .rfv .rfx{font-size:15.5px;line-height:1.75}}
+@media (min-width:1280px){
+  .mine #fl>.post:has(.rfv){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:8px;max-width:1280px;align-items:start}
+  .mine #fl>.post:has(.rfv)>*{grid-column:1/-1}
+  .mine #fl>.post:has(.rfv)>.carw{grid-column:1;grid-row:2/span 2;padding-right:0}
+  .mine #fl>.post:has(.rfv)>.more{grid-column:2;grid-row:2;margin:0 16px 8px 0}
+  .mine #fl>.post:has(.rfv)>.rfv{grid-column:2;grid-row:3;margin:0 16px 12px 0;max-height:calc(100vh - 270px);overflow:auto;scrollbar-width:thin;border-radius:12px}
+  .mine #fl>.post:has(.rfv) .carw .c{height:clamp(320px,calc(100vh - 300px),560px)}
+  .mine #fl>.post:has(.rfv) .cab{top:calc(clamp(320px,calc(100vh - 300px),560px)/2 - 20px)}
+}
 @media (max-width:640px){.mine #fl{grid-template-columns:1fr}.mine #fl>.post{max-width:none}}
+/* 독후감 카드 넘기기: PC에서는 한 장씩 크게, 화살표·점·방향키 */
+.carw{position:relative}.cab,.cdots{display:none}
+@media (min-width:1024px){
+  .carw{padding:0 16px}
+  .carw .car{padding:0;gap:0;scroll-behavior:smooth;outline:none;border-radius:18px}
+  .carw .car:focus-visible{box-shadow:0 0 0 2px #7c3aed inset}
+  .carw .c{flex:0 0 100%;aspect-ratio:auto;height:clamp(300px,44vh,420px);overflow-y:auto;scrollbar-width:thin;border-radius:16px;padding:26px 56px}
+  .carw .c h3{font-size:21px}.carw .c.cover h3{font-size:28px}.carw .c.q h3{font-size:20px}
+  .carw .c p{font-size:15.5px;line-height:1.7}
+  .cab{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(clamp(300px,44vh,420px)/2 - 20px);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2;backdrop-filter:blur(4px);transition:background .15s,opacity .15s}
+  .cab.p{left:28px}.cab.n{right:28px}.cab:hover:not(:disabled){background:rgba(124,58,237,.9)}.cab:disabled{opacity:.25;cursor:default}
+  .cdots{display:flex;justify-content:center;gap:6px;padding:10px 0 4px}.cdots i{width:7px;height:7px;border-radius:50%;background:#c4cadb;transition:width .2s,background .2s}.cdots i.on{width:20px;border-radius:4px;background:#7c3aed}
+}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -1256,10 +1280,13 @@ function flink(k){
 }
 function closeLegal(){const m=document.getElementById("lgm");if(m)m.style.display="none";document.body.style.overflow="";const p=window._lgFrom;window._lgFrom=null;try{p&&p.isConnected&&p.focus({preventScroll:true})}catch(e){}}
 addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("lgm");if(m&&m.style.display==="flex")closeLegal()}});
+function carGo(b,d){const c=b.parentNode.querySelector(".car");c.scrollBy({left:d*c.clientWidth,behavior:"smooth"})}
+function carKey(e,c){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();c.scrollBy({left:(e.key==="ArrowRight"?1:-1)*c.clientWidth,behavior:"smooth"})}}
+function carUp(c){const w=c.parentNode,n=Math.round(c.scrollLeft/Math.max(c.clientWidth,1)),m=c.scrollWidth-c.clientWidth,p=w.querySelector(".cab.p"),x=w.querySelector(".cab.n");if(p)p.disabled=c.scrollLeft<=4;if(x)x.disabled=c.scrollLeft>=m-4;w.querySelectorAll(".cdots i").forEach((d,i)=>d.classList.toggle("on",i===n))}
 function cnav(b,d){const c=b.closest(".sitw").querySelector(".sitc");c.scrollBy({left:d*c.clientWidth*0.9,behavior:"smooth"})}
 // 넘기기 버튼: 맨 앞이면 ‹, 맨 끝이면 › 를 흐리게(더 넘길 곳이 있는지 한눈에)
 function cnavUp(c){const w=c.closest(".sitw"),n=w&&w.querySelector(".cnav");if(!n)return;const [p,x]=n.querySelectorAll("button"),m=c.scrollWidth-c.clientWidth;if(p)p.disabled=c.scrollLeft<=4;if(x)x.disabled=c.scrollLeft>=m-4}
-addEventListener("scroll",e=>{const c=e.target;if(c&&c.classList&&c.classList.contains("sitc"))cnavUp(c)},true);
+addEventListener("scroll",e=>{const c=e.target;if(c&&c.classList){if(c.classList.contains("sitc"))cnavUp(c);else if(c.classList.contains("car"))carUp(c)}},true);
 let cnavQ=0;const cnavAll=()=>{cnavQ=0;document.querySelectorAll("#app .sitc").forEach(cnavUp)};
 new MutationObserver(()=>{if(!cnavQ)cnavQ=requestAnimationFrame(cnavAll)}).observe(document.documentElement,{childList:true,subtree:true});addEventListener("resize",()=>{if(!cnavQ)cnavQ=requestAnimationFrame(cnavAll)});
 function jumpTo(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -1834,7 +1861,7 @@ function post(r){
   const bg=(r.cover||fcov(r.book))?` style="background-image:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.88)),url('${esc(r.cover||fcov(r.book))}');background-size:cover;background-position:center"`:"";
   const body=cs.map((x,i)=>{const L=x.split("\n"),h=L.shift();return `<div class="c"><span class="n">${i+2+qo}/${t}</span><div class="k o">적용점 ${i+1}</div><h3>${fmt(h)}</h3><p>${fmt(L.join("\n"))}</p></div>`}).join("");
   return `<article class="post"><div class="ph"><span class="who"><span class="av2">${esc(r.uid.slice(0,1))}${MC.mate.includes(r.uid)?"<i>"+MEDAL+"</i>":""}</span><span><b>${esc(r.uid)}</b>${badge(r.uid)}</span></span><span>${new Date(r.createdAt).toLocaleDateString("ko-KR")}${r.uid===NAME?` · <button onclick="del('${r.id}')" style="text-decoration:underline">삭제</button>`:""}</span></div>
-  <div class="car"><div class="c cover"${bg}><span class="n">1/${t}</span>${r.cat?`<div class="k"><b class="o">${esc(r.cat)}</b></div>`:""}${r.rating?`<div class="k o">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div>`:""}<div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div><h3>${fmt(r.headline||r.book)}</h3></div>${r.quote?`<div class="c q"><span class="n">2/${t}</span><div class="qm">“</div><h3>${esc(r.quote)}</h3><div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div></div>`:""}${body}</div>
+  <div class="carw"><button type="button" class="cab p" onclick="carGo(this,-1)" aria-label="이전 카드" disabled>‹</button><button type="button" class="cab n" onclick="carGo(this,1)" aria-label="다음 카드"${t<2?" disabled":""}>›</button><div class="car" tabindex="0" role="region" aria-label="독후감 카드 (좌우 방향키로 넘기기)" onkeydown="carKey(event,this)"><div class="c cover"${bg}><span class="n">1/${t}</span>${r.cat?`<div class="k"><b class="o">${esc(r.cat)}</b></div>`:""}${r.rating?`<div class="k o">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div>`:""}<div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div><h3>${fmt(r.headline||r.book)}</h3></div>${r.quote?`<div class="c q"><span class="n">2/${t}</span><div class="qm">“</div><h3>${esc(r.quote)}</h3><div class="k">〈${esc(r.book)}〉 ${esc(r.author)}</div></div>`:""}${body}</div><div class="cdots" aria-hidden="true">${Array.from({length:t},(_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div></div>
   ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}${fatList(r)}${(r.review||r.form)?`<button class="more" onclick="tg('${r.id}')"><span>${open[r.id]?"접기":"독후감 전문 보기"}</span><span>${open[r.id]?"⌃":"›"}</span></button>${open[r.id]?(r.form?fmView(r):`<div class="body">${esc(r.review)}</div>`):""}`:""}
   <div class="lks"><span class="hint">책 보기</span>${STORES.map(([n,f])=>`<a href="${f(encodeURIComponent(r.isbn||r.book))}" target="_blank" rel="noopener">${n}</a>`).join("")}${vid(r.book)?`<a href="https://youtu.be/${vid(r.book)}" target="_blank" rel="noopener">▶ 유튜브</a>`:""}</div><div class="act"><button class="${mine?"on":""}" onclick="lk('${r.id}')">${mine?"♥":"♡"} ${lk.length}</button><button onclick="tc('${r.id}')">💬 ${cm.length}</button><button class="r" onclick="printReview('${r.id}')">📄 PDF</button></div>
   ${openC[r.id]?`<div class="cm">${cm.map(c=>`<div><b>${esc(c.uid)}</b>${esc(c.text)}</div>`).join("")}<form onsubmit="return ac(event,'${r.id}')"><input placeholder="댓글 남기기" maxlength="300"><button class="btn">등록</button></form></div>`:""}</article>`;
