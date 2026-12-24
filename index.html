@@ -1084,6 +1084,7 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   .rfr textarea::placeholder{font-size:14px}
   .rfr>span{font-size:14px}
 }
+.wtl .hint{flex:1;min-width:120px;text-align:center;font-size:12.5px}.wtl .wdw{margin-left:auto}@media (max-width:640px){.wtl .hint{order:3;flex-basis:100%;text-align:left}.wtl .wdw{margin-left:0;flex:1}}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -1279,7 +1280,7 @@ function printReview(id){
 }
 function doneView(){
   const r=D.reviews.find(x=>x.id===doneId);
-  return `<div class="form" style="text-align:center;padding-top:40px"><div style="font-size:54px">🎉</div><h2 style="margin:0">독후감이 등록됐어요!</h2><span class="hint">${r?"〈"+esc(r.book)+"〉":""}</span><button class="btn" style="padding:14px" onclick="printReview('${doneId}')">📄 PDF로 저장 · 인쇄</button><span class="hint">인쇄 창에서 대상(프린터)을 “PDF로 저장”으로 고르면 파일이 만들어져요</span><button class="btn g" style="padding:14px" onclick="go('feed')">피드에서 보기</button><button class="btn g" style="padding:14px" onclick="go('write')">한 권 더 쓰기</button></div>`;
+  return `<div class="form" style="text-align:center;padding-top:40px"><div style="font-size:54px">🎉</div><h2 style="margin:0">독후감이 등록됐어요!</h2><span class="hint">${r?"〈"+esc(r.book)+"〉":""}</span><button class="btn" style="padding:14px" onclick="wordDone('${doneId}',this)">📝 워드(docx)로 저장</button><button class="btn g" style="padding:14px" onclick="printReview('${doneId}')">📄 PDF로 저장 · 인쇄</button><span class="hint">인쇄 창에서 대상(프린터)을 “PDF로 저장”으로 고르면 파일이 만들어져요</span><button class="btn g" style="padding:14px" onclick="go('feed')">피드에서 보기</button><button class="btn g" style="padding:14px" onclick="go('write')">한 권 더 쓰기</button></div>`;
 }
 const ICO={
  home:'<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>',
@@ -1666,7 +1667,7 @@ function goMate(t){rtab=t;go("rank");const j=()=>{const e=document.getElementByI
 // ===== PC 단축키: 1 홈 · 2 서부 필독서 · 3 메이트 · 4 피드 · N 쓰기 (글을 입력하는 중이거나 창이 열려 있으면 동작하지 않음) =====
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!matchMedia("(min-width:1024px)").matches)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(!NAME&&!isGuest())return;if(view==="login"||view==="join"||document.getElementById("wsm")||document.querySelector(".cnv,#lgm[style*=flex]"))return;
   const v={"1":"intro","2":"req","3":"rank","4":"feed",n:"write",N:"write","ㅜ":"write"}[e.key];if(!v||v===view)return;e.preventDefault();go(v)});
-function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();uiw()}scrollTo(0,0);const A=$("#app");A.classList.remove("vin");void A.offsetWidth;A.classList.add("vin")}
+function go(v){if(isGuest()&&(v==="write"||v==="rank")){LOCK=v;view="lock";render();scrollTo(0,0);return}if(v==="rank"){rm=0;ry=new Date().getFullYear()}if(v==="intro"){im=0;iy=new Date().getFullYear()}if(v==="write"){B={cover:""};R=[]}view=v;render();if(v==="write"){restoreDraft();dvInit();uiw()}scrollTo(0,0);const A=$("#app");A.classList.remove("vin");void A.offsetWidth;A.classList.add("vin")}
 const LOGIN_LOGO='<svg viewBox="0 0 410 480" aria-hidden="true"><path d="M140 85.9A200 200 0 1 0 270 85.9L270 124.5A164 164 0 1 1 140 124.5Z" fill="url(#lgR)"/><path d="M205 5 322 308 205 218 88 308Z" fill="url(#lgA)"/><path d="M40 322Q123 300 205 335Q287 300 370 322L370 372Q287 350 205 385Q123 350 40 372Z" fill="url(#lgB)"/></svg>';
 const lerr=m=>{const e=$("#lerr");if(e){e.textContent=m||"";e.style.display=m?"block":"none"}};
 // ===== 홈 화면 설치(PWA) =====
@@ -1951,7 +1952,12 @@ function flist(){
 function fl(){$("#fl").innerHTML=flist()}
 function rl(){$("#rl").innerHTML=rlist();document.querySelectorAll("details.rq[open]").forEach(fillMeta)}
 const DF=["fb","fa","fp","fper","fpos","fd","fc","f_want","f_summary","f_remember","f_empathy","f_company","f_personal"];
-function saveDraft(){try{const d={};DF.forEach(i=>{const e=$("#"+i);if(e)d[i]=e.value});d.cover=B.cover||"";d.isbn=B.isbn||"";localStorage.setItem("rcdraft",JSON.stringify(d))}catch(e){}}
+function saveDraft(){try{const d={};DF.forEach(i=>{const e=$("#"+i);if(e)d[i]=e.value});d.cover=B.cover||"";d.isbn=B.isbn||"";d.t=Date.now();localStorage.setItem("rcdraft",JSON.stringify(d));dvShow(d.t,1)}catch(e){}}
+const dvTm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"});
+function dvShow(t,auto){const e=$("#wsv");if(e)e.textContent=(auto?"자동 저장됨":"저장했어요")+" · "+dvTm(t)}
+function saveNow(){if(!DF.some(i=>(($("#"+i)||{}).value||"").trim()&&!["fd","fpos","fper","fc"].includes(i))){wToast("저장할 내용이 아직 없어요");return}saveDraft();wToast("💾 중간 저장했어요 · 나갔다 와도 이어 쓸 수 있어요");dvShow(Date.now(),0)}
+function dvInit(){try{const d=JSON.parse(localStorage.getItem("rcdraft")||"null");const e=$("#wsv");if(e)e.textContent=d&&d.t?"이어 쓰던 글을 불러왔어요 · "+dvTm(d.t):"쓰는 내용은 자동으로 저장돼요"}catch(e){}}
+["pagehide","visibilitychange"].forEach(ev=>addEventListener(ev,()=>{if(view==="write"&&(ev==="pagehide"||document.visibilityState==="hidden"))saveDraft()}));
 function restoreDraft(){try{const d=JSON.parse(localStorage.getItem("rcdraft")||"null");if(!d)return;DF.forEach(i=>{if(d[i]!=null&&$("#"+i))$("#"+i).value=d[i]});B.cover=d.cover||"";B.isbn=d.isbn||"";if(window.MYDEPT&&$("#fd"))$("#fd").value=window.MYDEPT}catch(e){}}
 document.addEventListener("input",()=>{if(view==="write"){saveDraft();uiw()}});
 // ===== 우수 독후감 카드뉴스 (직원 전용 · 서버 rc_cards에서 로그인 직원에게만 전달) =====
@@ -2156,10 +2162,14 @@ async function rcZip(){const k=(($("#zk"))||{}).value;if(!k)return;const st=$("#
     say(`✓ ${L.length}편을 받았어요${miss?` · 첨부 ${miss}개는 받지 못했어요`:""}`)}
   catch(e){say("만들지 못했어요. 잠시 후 다시 시도해 주세요.")}finally{if(bt)bt.disabled=false}}
 async function fmBlank(b){if(b)b.disabled=true;try{const Z=await ldJs("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip"),u8=await rvDocx(Z,{form:{date:" "},uid:"",book:"",author:"",createdAt:Date.now()}),url=URL.createObjectURL(new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})),a=document.createElement("a");a.href=url;a.download="서부사료_독후감양식.docx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000)}catch(e){alert("양식을 만들지 못했어요. 잠시 후 다시 시도해 주세요.")}finally{if(b)b.disabled=false}}
+async function dlDocx(r,b){if(b)b.disabled=true;try{const Z=await ldJs("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip"),u8=await rvDocx(Z,r),F=rvForm(r),url=URL.createObjectURL(new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})),a=document.createElement("a");a.href=url;a.download=fnSafe("독후감_"+(r.book||"작성중")+"_"+(F.name||r.uid||NAME||""))+".docx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);return true}catch(e){alert("워드 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.");return false}finally{if(b)b.disabled=false}}
+function wordNow(b){const v=i=>((($("#"+i))||{}).value||"").trim(),F={dept:v("fd"),pos:v("fpos"),name:NAME,period:v("fper"),date:today(),publisher:v("fp")};FMS.forEach(([k])=>F[k]=v("f_"+k));if(!v("fb")&&!FMS.some(([k])=>F[k])){wToast("아직 쓴 내용이 없어요");return}dlDocx({form:F,uid:NAME,book:v("fb"),author:v("fa"),publisher:F.publisher,createdAt:Date.now()},b)}
+function wordDone(id,b){const r=D.reviews.find(x=>x.id===id);if(r)dlDocx(r,b)}
 function form(){const dept=window.MYDEPT||lsg("rcdept");
   return `<div class="wf">
   <div><div class="gt" style="font-size:28px;font-weight:900">독후감 쓰기</div><span class="hint">서부사료 독후감 양식 · 소속·이름·정리일은 자동으로 들어가요</span></div>
   <div class="fdl"><span>📥 빈 양식 받기</span><a class="fdb" href="forms/reading-form.hwp" download="서부사료_독후감양식.hwp">한글 (hwp)</a><button type="button" class="fdb" onclick="fmBlank(this)">워드 (docx)</button></div>
+  <div class="fdl wtl"><button type="button" class="fdb" onclick="saveNow()">💾 중간 저장</button><span class="hint" id="wsv">쓰는 내용은 자동으로 저장돼요</span><button type="button" class="fdb wdw" onclick="wordNow(this)">📝 지금까지 쓴 글 워드로 저장</button></div>
   <section class="wc rf">${fmHead([
     ["소 속",`<input id="fd" value="${esc(dept)}"${window.MYDEPT?" readonly":""} placeholder="소속">`],
     ["직 급",`<input id="fpos" value="${esc(lsg("rcpos"))}" placeholder="예: 대리" maxlength="20">`],
