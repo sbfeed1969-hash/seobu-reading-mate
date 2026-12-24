@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리더십 불변의 법칙 진단표 · 서부 리딩 메이트</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#1d2721;--sub:#5a665e;--line:#d5dcd5;--main:#1f5b45;--on:#fff;--soft:#e3ede6;--hi:#1f7a55;--mid:#a36a00;--lo:#b3402e}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2521;--ink:#e8eee9;--sub:#a3b0a7;--line:#364139;--main:#7cc7a4;--on:#10201a;--soft:#26362e;--hi:#6fcf9f;--mid:#e3b04f;--lo:#f0907e}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7rem;line-height:1.3;margin:0 0 10px}
+h2{font-size:1.45rem;line-height:1.35;margin:0;outline:none}
+h3{font-size:1.1rem;margin:34px 0 10px}
+p{margin:0 0 14px}
+.sub{color:var(--sub)}
+.small{font-size:.88rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+button.go{background:var(--main);border-color:var(--main);color:var(--on);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.field{display:block;margin:18px 0}
+.field span{display:block;font-weight:700;margin-bottom:6px}
+.field input,.field select{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.scale{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:14px 16px;background:var(--soft);border-radius:10px;margin:18px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 26px}
+.bar i{display:block;height:100%;background:var(--main)}
+fieldset{border:0;padding:0;margin:26px 0 0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:72px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:.8rem;line-height:1.3}
+.opts b{font-size:1.2rem}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts label:has(input:checked){background:var(--main);border-color:var(--main);color:var(--on)}
+.opts label:has(input:focus-visible){outline:3px solid var(--main);outline-offset:2px}
+.sum{margin:24px 0;padding:12px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+details{margin-top:26px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sub)}
+.jump{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.jump button{padding:0;min-height:44px}
+.jump .done{background:var(--soft);font-weight:700}
+.jump [aria-current]{border:2px solid var(--main)}
+.big{font-size:3rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:1.1rem;font-weight:500;color:var(--sub)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.tiers div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tiers strong{display:block;font-size:1.5rem}
+.row{display:grid;grid-template-columns:8.2em 1fr 5.4em;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:currentColor}
+.val{text-align:right;font-size:.88rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val b{font-size:1.05rem}
+.hi{color:var(--hi)}.mid{color:var(--mid)}.lo{color:var(--lo)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 8px;color:var(--main);font-weight:700;text-decoration:none}.src{margin-top:40px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:380px){.row{grid-template-columns:7em 1fr 5em;gap:6px}.opts label{font-size:.74rem}}
+@media print{.back{display:none}:root{--bg:#fff;--card:#fff;--ink:#000;--sub:#444;--line:#bbb;--hi:#1f7a55;--mid:#a36a00;--lo:#b3402e}body{font-size:11pt}main{max-width:none;padding:0}.acts,.noprint{display:none!important}.row{min-height:0;padding:3px 0}.track,.track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{margin:14px 0 6px;break-after:avoid}.row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ 서부 리딩 메이트로 돌아가기</a>
+<section id="intro">
+  <h1>리더십 불변의 법칙 진단표</h1>
+  <p class="sub">21가지 법칙마다 3문항씩, 모두 63문항입니다. 평소 모습에 가장 가까운 점수를 고르면 법칙별 점수가 10점 만점으로 계산됩니다.</p>
+  <div class="scale"><span><b>0점</b> 전혀 그렇지 않다</span><span><b>1점</b> 거의 그렇지 않다</span><span><b>2점</b> 가끔 그렇다</span><span><b>3점</b> 항상 그렇다</span></div>
+  <label class="field"><span>이름 (선택)</span><input id="name" autocomplete="name" maxlength="30"></label>
+  <label class="field"><span>진단 전, 스스로 매기는 나의 리더십 점수 (선택)</span><select id="self"><option value="">선택 안 함</option></select></label>
+  <p class="sub small">먼저 매긴 점수와 진단 결과를 마지막에 비교해 드립니다.</p>
+  <button class="go" id="start" style="width:100%">진단 시작</button>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top small sub"><span id="pos"></span><span id="cnt"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 id="lawT" tabindex="-1"></h2>
+  <p class="small sub" id="lawE" lang="en"></p>
+  <p id="lawS"></p>
+  <div id="qs"></div>
+  <div class="sum"><span id="sumA"></span><b id="sumB"></b></div>
+  <p id="warn" class="lo" role="status"></p>
+  <div class="nav"><button id="prev">이전</button><button class="go" id="next">다음</button></div>
+  <details><summary>법칙 번호로 이동</summary><div class="jump" id="jump"></div></details>
+</section>
+
+<section id="result" hidden>
+  <h2 id="resT" tabindex="-1"></h2>
+  <p class="sub small" id="resD"></p>
+  <p class="big"><span id="avg"></span><small> / 10점 (21개 법칙 평균)</small></p>
+  <p id="cmp"></p>
+  <div class="tiers" id="tiers"></div>
+  <p class="small"><b class="hi">강점 8~10점</b> 최대한 활용하고 다른 사람도 돕는다.<br><b class="mid">개선 6~7점</b> 노력하면 강점으로 만들 수 있다.<br><b class="lo">약점 1~5점</b> 이 분야에 강한 사람과 함께한다.</p>
+  <div class="top" style="margin-top:34px"><h3 style="margin:0">법칙별 점수</h3><button id="sort" class="noprint">낮은 점수순</button></div>
+  <p class="small sub noprint">법칙을 누르면 답을 고칠 수 있습니다.</p>
+  <div id="rows"></div>
+  <div class="acts"><button class="go" id="print">인쇄 · PDF 저장</button><button id="copy">결과 복사</button><button id="reset">처음부터 다시</button></div>
+  <p id="msg" role="status" class="small"></p>
+</section>
+<p class="src small sub">문항과 채점 기준: 존 맥스웰, 『리더십 불변의 법칙』 부록 「리더십 불변의 법칙 진단표」. 답은 이 기기의 브라우저에만 저장됩니다.</p>
+</main>
+<script>
+const L=[
+["한계의 법칙","The Law of the Lid","리더십 역량이 성공의 한계를 결정한다",["어려운 문제에 부딪혔을 때 가장 먼저 떠오르는 생각은 ‘내가 이 일을 어떻게 처리할까?’가 아니라 ‘누구의 도움을 받을 수 있을까?’다.","조직이 목표 달성에 실패하면 리더십이 원인이라고 생각한다.","리더십 역량을 계발하면 조직의 성공 가능성이 커진다고 믿는다."]],
+["영향력의 법칙","The Law of Influence","리더십의 진정한 척도는 영향력이다",["나는 직위나 직급보다는 영향력을 통해 사람들이 나를 따라 일하도록 한다.","조직 구성원들이 토론이나 브레인스토밍을 할 때 내 조언을 구한다.","체계나 절차보다는 구성원들과의 관계에 의지해서 업무를 완수한다."]],
+["과정의 법칙","The Law of Process","리더십은 하루아침에 계발되지 않는다",["개인적 성장을 위한 계획을 매주 구체적으로 수립한다.","내 삶의 중요한 부분에 도움을 줄 수 있는 전문가나 멘토를 찾아 그들과 정기적으로 소통한다.","직업적 역량을 높이기 위해 지난 3년간 매년 평균 6권 이상의 책을 읽었다(혹은 1번 이상 세미나에 참석했거나 12회 이상 오디오 수업을 들었다)."]],
+["항해의 법칙","The Law of Navigation","오직 리더만이 항로를 정할 수 있다",["나는 조직이 실행하고 있는 전략에 영향을 미치는 문제, 장애물, 트렌드 등을 포착하는 능력이 있다.","나는 비전 달성에 필요한 실행 과정뿐 아니라 필요한 사람과 자원도 알고 있다.","우리 조직은 나를 전략 수립 과정에 참여시킨다."]],
+["덧셈의 법칙","The Law of Addition","리더는 봉사로 사람들에게 가치를 더한다",["구성원들이 업무를 수행하다 문제가 생겼을 때 화를 내기보다는 그들에게 봉사하고 지도할 기회로 삼는다.","구성원들 앞에 놓인 장애물을 제거하는 일을 돕고 그들의 삶을 더 낫게 만들 방법을 궁리한다.","사람들이 더 성공적인 삶을 살 수 있도록 돕는 데서 만족감을 느낀다."]],
+["신뢰의 법칙","The Law of Solid Ground","리더십의 기본 토대는 신뢰다",["함께 일하는 사람들이 민감한 문제나 미래의 계획 등을 내게 털어놓는다.","구성원들에게 어떤 일을 하겠다고 말하면 그들은 내가 그 일을 해낼 때까지 나를 믿고 의지한다.","사람들 뒤에서 험담하거나 깎아내리지 않는다."]],
+["존경의 법칙","The Law of Respect","사람들은 자신보다 더 강한 리더를 따른다",["사람들은 나와 함께 일하고 시간을 보내기를 좋아한다.","사람들은 내 제안을 흔쾌히 받아들인다. 그리고 내가 제시하는 방향을 따라 움직인다.","나는 내게 아무런 도움이 되지 않아도 구성원들에게 도움이 되는 일이라면 기꺼이 위험을 감수할 수 있다."]],
+["직관의 법칙","The Law of Intuition","리더는 직관으로 성공의 기회를 포착한다",["방 안에 모인 사람들의 분위기나 조직의 사기를 쉽게 파악할 수 있다.","말로 설명하기 어렵지만 리더로서 직감적으로 올바른 의사결정을 내릴 때가 종종 있다.","구체적인 데이터 없이도 상황을 파악하고 트렌드를 읽을 수 있다."]],
+["끌어당김의 법칙","The Law of Magnetism","리더십이 리더 주위에 모이는 사람을 결정한다",["부하직원들의 역량에 만족한다.","나는 내가 이끄는 사람들이 가치관, 능력, 리더십 역량이 나와 비슷할 것이라고 기대한다.","구성원들의 역량을 높이려면 먼저 나 자신이 성장해야 한다고 생각한다."]],
+["관계의 법칙","The Law of Connection","리더는 사람들의 마음을 먼저 움직여야 한다",["새롭게 리더가 되었을 때 가장 먼저 하는 일은 모든 구성원과 개인적인 관계를 맺는 것이다.","구성원들의 개인적 이야기나 꿈과 희망에 대해 잘 알고 있다.","구성원들과 업무 관계를 넘어 끈끈한 인간관계를 쌓기 전까지는 내 비전을 달성하도록 도와달라고 요청하지 않는다."]],
+["이너서클의 법칙","The Law of Inner Circle","리더의 힘은 곁에 있는 사람들로부터 온다",["개인적·직업적으로 가깝게 지낼 사람들을 신중하게 선택한다.","나는 목표 달성에 도움을 받기 위해서 내 삶에서 핵심적인 역할을 하는 사람들과 정기적으로 만난다.","내가 이룬 성취의 50퍼센트는 당연히 우리 팀 구성원들에게 돌아가야 한다고 생각한다."]],
+["권한위임의 법칙","The Law of Empowerment","자존감 있는 리더만이 권한을 위임한다",["부하직원들의 재능이 아무리 뛰어나도 위협을 느끼지 않는다.","구성원들에게 직접 의사결정을 내리고 모험을 감수할 권한을 부여한다.","우리 팀 구성원들이 다른 사람들에게 인정받거나 더 높은 자리로 승진하면 진심으로 축하해준다."]],
+["모범의 법칙","The Law of the Picture","사람들은 닮고 싶은 리더의 뒤를 따른다",["팀 구성원들의 행동이나 업무 역량에 문제가 있을 때 이를 지적하기 전에 먼저 나 자신에게 허물이 없는지 돌아본다.","내 말과 행동이 내가 내세우는 가치관과 일치하는지 수시로 확인한다.","나는 하고 싶은 일보다 해야 하는 일을 한다. 구성원들이 내 행동을 보고 닮아가기 때문이다."]],
+["수용의 법칙","The Law of Buy-In","사람들은 비전보다 리더를 먼저 받아들인다",["신뢰의 결여가 비전의 결여만큼 조직에 해롭다는 것을 안다.","구성원들이 내가 제시하는 방향을 따르지 않을 때 먼저 나 자신에게 신뢰의 문제가 없는지 살펴본다.","우리 팀 구성원들은 내 아이디어가 마음에 들지 않아도 나를 지지한다."]],
+["승리의 법칙","The Law of Victory","리더는 무조건 조직을 승리로 이끈다",["어떤 팀을 이끌든 반드시 팀의 목표를 달성해야 한다는 책임감을 느낀다.","나는 구성원들의 승리를 도울 방법을 계속해서 찾아 나선다.","나는 팀, 부서, 조직에 승리를 안겨주기 위해 개인적 희생을 감수한다."]],
+["모멘텀의 법칙","The Law of the Big Mo","모멘텀은 리더의 성공과 실패를 가르는 분기점이다",["우리 팀의 사기가 어떤지 알고 있으며 사기를 높이 유지할 책임감을 느낀다.","중요한 리더십 의사결정을 내릴 때마다 그 결정이 팀, 부서, 조직의 모멘텀에 어떤 영향을 미칠지 생각한다.","나는 새롭고 논쟁이 될 만한 일을 시작할 때 모멘텀을 만들어내기 위한 행동을 한다."]],
+["우선순위의 법칙","The Law of Priorities","훌륭한 리더는 무엇이 더 중요한지를 안다",["내 리더십에 도움이 되지 않는 일, 뚜렷한 이익이 없는 일, 개인적으로 도움이 되지 않는 일은 피한다.","나는 우선순위에 따라 매일, 매달, 매년 일정을 짜고 활동 계획을 세운다.","구성원이 내가 직접할 때의 80퍼센트 수준으로 업무를 처리할 수 있다면 그 일을 위임한다."]],
+["희생의 법칙","The Law of Sacrifice","희생을 감내하는 리더만이 정상에 오른다",["하나를 얻으려면 하나를 포기하는 것이 리더십의 성장 과정이라고 믿기 때문에 가치관에 위배되지 않는 한 기꺼이 희생을 감내하고 훌륭한 리더가 되기 위해 노력한다.","비전을 달성하기 위해서 구성원들보다 더 많이 희생할 것이다.","리더로서 역량을 최대한 발휘하기 위해서 의무에 집중하고 권리를 포기할 수 있다."]],
+["타이밍의 법칙","The Law of Timing","리더는 리더십을 발휘할 때를 정확히 알아야 한다",["전략을 세우는 일 못지않게 실행에 옮길 타이밍을 찾는 일에도 노력을 기울인다.","타이밍이 적절할 경우 전략이 약간 마음에 들지 않더라도 곧바로 실행하는 편이다.","나는 구성원들이 새로운 아이디어를 받아들일 준비가 되었는지 직관적으로 알 수 있다."]],
+["곱셈의 법칙","The Law of Explosive Growth","조직을 성장시키려는 리더는 다른 리더를 양성해야 한다",["조직을 성장시키기 위해서는 리더들을 양성하는 것만큼 빠른 방법이 없다고 믿는다.","매주 시간의 대부분을 상위 20퍼센트에 해당하는 리더들을 양성하는 데 투자하고 있다.","리더들을 곁에 두고 조언해주기보다는 그들이 스스로 성장하는 모습을 지켜보고 싶다."]],
+["유산의 법칙","The Law of Legacy","위대한 리더는 세상에 승계자를 남긴다",["내가 왜 이 일을 하고 있는지, 왜 사람들을 이끌고 있는지 인지하고 있다.","내가 현재의 자리를 떠난 후 그 자리를 이을 사람을 찾아두었고 그 사람에게 투자하고 있다.","내게 있어서 가장 큰 동기부여 요인 중 하나는 내가 처음 팀을 맡았을 때보다 떠날 때 팀이 더 발전해 있는 것이다."]]
+];
+const O=["전혀 그렇지 않다","거의 그렇지 않다","가끔 그렇다","항상 그렇다"],KEY="leader21";
+const $=i=>document.getElementById(i);
+const blank=()=>({a:L.map(()=>[null,null,null]),name:"",self:"",cur:0});
+let S=blank(),byLow=false,edit=false;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.a)&&v.a.length===21)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const answered=()=>S.a.flat().filter(x=>x!==null).length;
+const full=i=>S.a[i].every(x=>x!==null);
+const score=i=>S.a[i].reduce((p,c)=>p+c,0)+1;
+const tier=n=>n>=8?["hi","강점"]:n>=6?["mid","개선"]:["lo","약점"];
+function show(id){["intro","quiz","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function intro(){$("name").value=S.name;$("self").value=S.self;$("start").textContent=answered()===63?"결과 보기":answered()?"이어서 하기 ("+answered()+"/63)":"진단 시작";show("intro")}
+function status(){
+  const i=S.cur,n=answered();
+  $("cnt").textContent="응답 "+n+" / 63";$("prog").style.width=n/63*100+"%";
+  const s=S.a[i].reduce((p,c)=>p+(c||0),0);
+  $("sumA").textContent=full(i)?"합계 "+s+"점 + 1":"세 문항에 모두 답하면 점수가 나옵니다";
+  $("sumB").textContent=full(i)?"나의 점수 "+(s+1)+"점":"";
+  $("jump").innerHTML=L.map((l,k)=>`<button data-k="${k}" class="${full(k)?"done":""}" ${k===i?'aria-current="step"':""} aria-label="${k+1}번 ${l[0]}${full(k)?", 완료":""}">${k+1}</button>`).join("");
+}
+function quiz(i){
+  S.cur=i;save();const l=L[i];
+  $("pos").textContent="법칙 "+(i+1)+" / 21";
+  $("lawT").textContent=(i+1)+". "+l[0];$("lawE").textContent=l[1];$("lawS").textContent=l[2];
+  $("qs").innerHTML=l[3].map((q,j)=>`<fieldset><legend>${j+1}) ${q}</legend><div class="opts">${O.map((o,v)=>`<label><input type="radio" name="q${j}" value="${v}" ${S.a[i][j]===v?"checked":""}><b>${v}</b>${o}</label>`).join("")}</div></fieldset>`).join("");
+  $("warn").textContent="";$("prev").textContent=i?"이전":"처음";
+  $("next").textContent=edit||i===20?"결과 보기":"다음";
+  status();show("quiz");$("lawT").focus({preventScroll:true});
+}
+function next(){
+  if(!full(S.cur)){$("warn").textContent=S.a[S.cur].filter(x=>x===null).length+"개 문항이 남았습니다.";return}
+  if(edit||S.cur===20){
+    const m=L.findIndex((_,k)=>!full(k));
+    if(m>=0){edit=false;quiz(m);$("warn").textContent="아직 답하지 않은 문항이 있는 법칙입니다.";return}
+    return result();
+  }
+  quiz(S.cur+1);
+}
+const average=()=>(L.reduce((p,_,i)=>p+score(i),0)/21).toFixed(1);
+function result(){
+  edit=false;const av=average(),c={hi:0,mid:0,lo:0};
+  L.forEach((_,i)=>c[tier(score(i))[0]]++);
+  $("resT").textContent=S.name?S.name+"님의 진단 결과":"진단 결과";
+  $("resD").textContent=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"});
+  $("avg").textContent=av;
+  const d=S.self?+(av-S.self).toFixed(1):0;
+  $("cmp").textContent=S.self?"진단 전 스스로 매긴 점수는 "+S.self+"점입니다. "+(d===0?"진단 결과와 같습니다.":"진단 결과가 "+Math.abs(d)+"점 더 "+(d>0?"높습니다.":"낮습니다.")):"";
+  $("tiers").innerHTML=[["hi","강점"],["mid","개선"],["lo","약점"]].map(t=>`<div class="${t[0]}">${t[1]}<strong>${c[t[0]]}개</strong></div>`).join("");
+  rows();show("result");$("resT").focus({preventScroll:true});
+}
+function rows(){
+  const ix=L.map((_,i)=>i);if(byLow)ix.sort((a,b)=>score(a)-score(b)||a-b);
+  $("sort").textContent=byLow?"법칙 순서대로":"낮은 점수순";
+  $("rows").innerHTML=ix.map(i=>{const n=score(i),t=tier(n);return `<button class="row" data-k="${i}"><span>${i+1}. ${L[i][0].replace("의 법칙","")}</span><span class="track ${t[0]}"><i style="width:${n*10}%"></i></span><span class="val ${t[0]}"><b>${n}점</b> ${t[1]}</span></button>`}).join("");
+}
+async function copy(){
+  const t=[(S.name?S.name+" ":"")+"리더십 불변의 법칙 진단 결과","평균 "+average()+" / 10점"+(S.self?" (진단 전 자기 점수 "+S.self+"점)":""),"",...L.map((l,i)=>(i+1)+". "+l[0]+": "+score(i)+"점 ("+tier(score(i))[1]+")")].join("\n");
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.append(x);x.select();try{ok=document.execCommand("copy")}catch(e){}x.remove()}
+  $("msg").textContent=ok?"결과를 복사했습니다.":"복사하지 못했습니다. 인쇄 · PDF 저장을 이용해 주세요.";
+}
+for(let n=1;n<=10;n++)$("self").add(new Option(n+"점"+(n===1?" (낮음)":n===10?" (높음)":""),n));
+$("name").oninput=e=>{S.name=e.target.value.trim();save()};
+$("self").onchange=e=>{S.self=e.target.value;save()};
+$("start").onclick=()=>answered()===63?result():quiz(S.cur);
+$("qs").onchange=e=>{S.a[S.cur][+e.target.name[1]]=+e.target.value;save();$("warn").textContent="";status()};
+$("prev").onclick=()=>{edit=false;S.cur?quiz(S.cur-1):intro()};
+$("next").onclick=next;
+$("jump").onclick=e=>{const b=e.target.closest("button");if(b)quiz(+b.dataset.k)};
+$("rows").onclick=e=>{const b=e.target.closest("button");if(b){edit=true;quiz(+b.dataset.k)}};
+$("sort").onclick=()=>{byLow=!byLow;rows()};
+$("print").onclick=()=>window.print();
+$("copy").onclick=copy;
+$("reset").onclick=()=>{if(confirm("모든 답을 지우고 처음부터 다시 할까요?")){S=blank();edit=false;byLow=false;$("msg").textContent="";save();intro()}};
+intro();
+</script>
+</body>
+</html>
