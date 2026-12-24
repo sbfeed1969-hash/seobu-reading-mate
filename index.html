@@ -1085,6 +1085,7 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   .rfr>span{font-size:14px}
 }
 .wtl .hint{flex:1;min-width:120px;text-align:center;font-size:12.5px}.wtl .wdw{margin-left:auto}@media (max-width:640px){.wtl .hint{order:3;flex-basis:100%;text-align:left}.wtl .wdw{margin-left:0;flex:1}}
+.mine{padding-top:18px}.mnh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mnc{margin:6px 0 10px;display:flex;gap:8px}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -1328,7 +1329,13 @@ async function admBlock(n,b){if(!confirm(b?`${n} 님을 차단할까요?\n차단
   try{await RC_AUTH.adm("rc_admin_block",{p_name:n,p_block:b});ADM=null;render()}
   catch(e){alert(/is_admin/.test(String(e&&e.message))?"관리자 계정은 차단할 수 없어요.":"처리하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
 function toastA(m){let t=$("#atoast");if(!t){t=document.createElement("div");t.id="atoast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
-function seeU(u){fq=u;cat="전체";go("feed")}
+let mu="",my=0;
+function seeU(u,y){mu=u;my=y||0;go("mine")}
+function mineY(y){my=y;render();scrollTo(0,0)}
+function mineV(){const u=mu||NAME,cy=new Date().getFullYear(),all=D.reviews.filter(r=>r.uid===u).sort((a,b)=>b.createdAt-a.createdAt),yr=all.filter(r=>new Date(r.createdAt).getFullYear()===cy),L=my?yr:all,me=u===NAME;
+  return `<div class="form mine"><div class="mnh"><button type="button" class="rnd" onclick="go('feed')" aria-label="돌아가기">‹</button><div><div class="gt" style="font-size:24px;font-weight:900">📒 ${me?"내 독후감":esc(u)+"님의 독후감"}</div><span class="hint">${my?cy+"년 ":"지금까지 "}<b>${L.length}편</b></span></div></div>
+  <div class="chips mnc"><button class="chip${my?" on2":""}" onclick="mineY(${cy})">올해 ${yr.length}편</button><button class="chip${my?"":" on2"}" onclick="mineY(0)">전체 ${all.length}편</button></div>
+  <div id="fl">${L.length?L.map(post).join(""):`<div class="empty" style="padding:40px 0">${my?cy+"년에 쓴 독후감이 아직 없어요":"아직 쓴 독후감이 없어요"}${me?`<br><button class="btn" style="margin-top:14px" onclick="go('write')">✍️ 독후감 쓰기</button>`:""}</div>`}</div></div>`}
 const BEST_PICK={}; // 최우수 메이트를 직접 선정하려면 예: {"2026":"이름"} (없으면 연간 활동량 1위)
 function yearInfo(y){
   const T=new Date(),cur=T.getFullYear(),maxM=y<cur?11:(y===cur?T.getMonth():-1);
@@ -1528,7 +1535,7 @@ function dashV(){
   const cn=(typeof CN!=="undefined"&&CN&&CN[0])?CN[0]:null;
   if(me&&typeof CN!=="undefined"&&CN===null)setTimeout(()=>loadCards().then(()=>{if(view==="intro"){const e=document.getElementById("dsh-cn");if(e&&CN&&CN[0])e.textContent=(CN[0].period||"")+" 우수 독후감"}}),0);
   const lock=(v)=>isGuest()&&(v==="write"||v==="rank");
-  const K=me?[[yr,"올해 독후감","편","seeU(NAME)"],[lk,"받은 공감","개","seeU(NAME)"],[cm,"받은 댓글","개","seeU(NAME)"],[wn,"찜한 책","권","wOpen()"]]:[];
+  const K=me?[[yr,"올해 독후감","편","seeU(NAME,new Date().getFullYear())"],[lk,"받은 공감","개","seeU(NAME)"],[cm,"받은 댓글","개","seeU(NAME)"],[wn,"찜한 책","권","wOpen()"]]:[];
   const T=[
     ["a","📚","서부 필독서",me?`${st.d} / ${st.t}권 읽음`:"분야별 CEO 추천 필독서",me?pct:-1,"goReq()",""],
     ["b","🗓️","2027 추천도서",me?`${y27.length}권 중 ${y27d}권 읽음`:`${y27.length}권 · 한 달 3권`,me?Math.round(y27d/Math.max(y27.length,1)*100):-1,"go('feed')",""],
@@ -1624,7 +1631,7 @@ addEventListener("resize",()=>fdrFit());
 let heroIO=null;function heroWatch(){if(heroIO){heroIO.disconnect();heroIO=null}const hr=view==="intro"&&document.querySelector("#app .mt .hero");document.body.classList.toggle("herovis",!!hr);if(!hr||!("IntersectionObserver" in window))return;heroIO=new IntersectionObserver(es=>{const e=es[es.length-1];document.body.classList.toggle("herovis",e.isIntersecting)},{rootMargin:"-56px 0px 0px 0px",threshold:0});heroIO.observe(hr)}
 function render(){const ui=(view==="feed"||view==="rank"||view==="req")?keepUI():null;MC=mates(0);MC.best=prevBest();if(MT&&MT.length){const P=mtPeriods();MC.mate=mtStars(P[P.length-1]).map(r=>r.n);const ly=mtYear(new Date().getFullYear()-1);if(ly.best)MC.best=ly.best}
   $("#nav").innerHTML=(canInstall()&&view!=="login"&&view!=="join"?'<button class="lo ins" onclick="installApp()">📲 앱 설치</button>':"")+navHtml();
-  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():view==="admin"?adminV():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");heroWatch();fdrWatch();document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
+  document.body.classList.toggle("writing",view==="write");$("#app").innerHTML=view==="login"?login():view==="join"?join():view==="lock"?lockV():view==="rank"?rank():view==="write"?form():view==="intro"?intro():view==="req"?req():view==="done"?doneView():view==="admin"?adminV():view==="mine"?mineV():feed();$("#tabbar").innerHTML=tabbar();document.body.classList.toggle("nolog",view==="login"||view==="join");heroWatch();fdrWatch();document.body.classList.toggle("guest",isGuest());document.body.classList.toggle("nofoot",!["intro","login","join"].includes(view));if(view==="req")document.querySelectorAll("details.rq[open]").forEach(fillMeta);if(ui&&(view==="feed"||view==="rank"))restoreUI(ui);if(view==="rank"&&document.querySelector(".cnw .cnh"))fitCards();
 }
 // ===== 찜(장바구니): 읽고 싶은 책 담아두기 · 이 기기(브라우저)에 저장 =====
 const wGet=()=>{try{return JSON.parse(localStorage.getItem("rcwish")||"[]")}catch(e){return []}};
