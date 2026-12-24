@@ -2070,6 +2070,7 @@ function fmtDo(k){const t=FT&&document.body.contains(FT)?FT:$("#f_summary");if(!
     let n=0;const O=L.map(l=>{if(has)return l.replace(re,"");if(!l.trim())return l;l=l.replace(/^(\d+\.|[★•✔❓❤]|💡|👉|##|>)\s?/,"");n++;return(k==="num"?n+". ":P[k])+l}).join("\n");
     v=v.slice(0,ls)+O+v.slice(le);ns=ls;ne=ls+O.length}
   t.value=v;t.focus();t.setSelectionRange(ns,ne);t.dispatchEvent(new Event("input",{bubbles:true}))}
+async function mailAdm(book){try{const t=await tok();if(!t)return;fetch("/api/notify",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({book})}).catch(()=>{})}catch(e){}}
 function edit(id){const r=D.reviews.find(x=>x.id===id);if(!r||r.uid!==NAME)return;const F=Object.assign({},r.form||{summary:r.review||""});
   if(!r.form)(r.cards||[]).forEach(c=>{const L=c.split("\n"),h=L.shift();if(/^회사/.test(h))F.company=L.join("\n");if(/^개인/.test(h))F.personal=L.join("\n")});
   editId=id;window.EDG=1;go("write");
@@ -2381,7 +2382,7 @@ async function sub(){
   try{localStorage.setItem("rcpos",F.pos);if(F.dept)localStorage.setItem("rcdept",F.dept)}catch(e){}
   const cards=[["회사 적용점",F.company],["개인 적용점",F.personal]].filter(x=>x[1]).map(x=>x[0]+"\n"+x[1]);
   let files=[];if(FUP){try{const up=await api("/api/file",{name:FUP.name,mime:FUP.mime,size:FUP.size,b64:FUP.b64});if(!up||!up.id)throw 0;files=[{id:up.id,name:FUP.name,size:FUP.size,mime:FUP.mime}]}catch(e){alert("첨부파일을 올리지 못했어요. 파일을 빼고 다시 올리거나 잠시 후 시도해 주세요.");return}}
-  try{const PL={files,book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).replace(/\*\*|==|__|~~|^(## |> )/gm,"").slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F};const wasEdit=editId;if(wasEdit){const old=D.reviews.find(x=>x.id===wasEdit);if(!FUP&&old&&old.files)PL.files=old.files;await api("/api/reviewedit",{...PL,id:wasEdit})}else await api("/api/review",PL);editId=null;FUP=null;try{if(!wasEdit)localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=wasEdit||(mr?mr.id:"");view="done";render();scrollTo(0,0)}
+  try{const PL={files,book,author:v("fa"),publisher:F.publisher,cover:B.cover||"",isbn:B.isbn||"",quote:(F.remember||F.empathy).replace(/\*\*|==|__|~~|^(## |> )/gm,"").slice(0,300),rating:0,tags:[],cat:v("fc"),headline:"",review:F.summary,cards,form:F};const wasEdit=editId;if(wasEdit){const old=D.reviews.find(x=>x.id===wasEdit);if(!FUP&&old&&old.files)PL.files=old.files;await api("/api/reviewedit",{...PL,id:wasEdit})}else await api("/api/review",PL);if(!wasEdit)mailAdm(book);editId=null;FUP=null;try{if(!wasEdit)localStorage.removeItem("rcdraft")}catch(e){}await load(1);const mr=D.reviews.filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt)[0];doneId=wasEdit||(mr?mr.id:"");view="done";render();scrollTo(0,0)}
   catch(e){if(e)alert("올리지 못했어요.")}
 }
 // ===== 앱 시작 화면 (홈 화면 앱으로 열 때 · 미리보기: 주소 뒤 ?splash=1) =====
