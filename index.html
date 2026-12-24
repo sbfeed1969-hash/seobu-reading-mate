@@ -1147,7 +1147,11 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
 @media (min-width:1024px){.carw .c.cover:has(.cvi) h3{font-size:22px}.carw .c.cover:has(.cvi){padding-left:60px}}
 .wedit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;font-size:14px}
 .wedit button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #f59e0b;background:#fff;color:#92400e;font-weight:700;cursor:pointer}
-.ft-act .ft-dg{grid-column:1/-1;flex:1 1 100%;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-color:#c4b5fd;color:#5b21b6;min-height:46px}.ft-act .ft-dg:hover{background:#ede9fe}
+.ft-act .ft-dg{grid-column:1/-1;flex:1 1 100%;min-width:0;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;padding:12px 14px;min-height:56px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-color:#c4b5fd;color:#5b21b6;transition:background .15s,transform .1s}
+.ft-dg .dgi{flex:0 0 38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 1px 4px rgba(91,33,182,.15)}
+.ft-dg .dgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}.ft-dg .dgt b{font-size:15px;font-weight:800}.ft-dg .dgt small{font-size:12px;font-weight:500;color:#7c6bb0}
+.ft-dg .dga{font-size:22px;font-weight:400;opacity:.6}
+.ft-act .ft-dg:hover{background:#ede9fe}.ft-act .ft-dg:active{transform:scale(.98)}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -1917,7 +1921,7 @@ function ftCard(F,i){
     <div><dt>제목</dt><dd><b>${esc(F.title)}</b>${F.sub?`<span>${esc(F.sub)}</span>`:""}</dd></div>
     <div><dt>저자</dt><dd>${esc(F.author)}</dd></div>
     <div><dt>출판사</dt><dd>${esc(F.pub)}</dd></div></dl></div>
-  <div class="ft-act ft-act2"><a class="ft-b ft-yt" href="${yt}" target="_blank" rel="noopener">▶ 관련 유튜브</a><button class="btn ft-w" onclick="wrf(${i})">✍️ 독후감 쓰기</button>${/리더십 불변의 법칙/.test(F.title)?`<a class="ft-b ft-dg" href="leader21.html">📝 리더십 자가진단 (63문항) · 나의 리더십 점수 확인</a>`:""}</div>`;
+  <div class="ft-act ft-act2"><a class="ft-b ft-yt" href="${yt}" target="_blank" rel="noopener">▶ 관련 유튜브</a><button class="btn ft-w" onclick="wrf(${i})">✍️ 독후감 쓰기</button>${/리더십 불변의 법칙/.test(F.title)?`<a class="ft-b ft-dg" href="leader21.html"><span class="dgi" aria-hidden="true">📝</span><span class="dgt"><b>리더십 자가진단</b><small>63문항 · 나의 리더십 점수 확인</small></span><span class="dga" aria-hidden="true">›</span></a>`:""}</div>`;
 }
 function featured(){
   return `<div class="ftd2"><div class="ft-tag">📌 이달의 책 <span>2026 · 두 달에 한 권</span></div>`+FEATS.map((F,i)=>i===ftOpen
