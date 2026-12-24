@@ -984,7 +984,7 @@ body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:non
 .fat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.fat button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;font-weight:700;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fat small{font-weight:500;color:var(--sub)}
 /* 도서명 검색 추천 목록 · 선택한 책 카드 */
 .bsw:empty{display:none}
-.bsl{display:grid;max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 10px 26px rgba(20,30,80,.12)}
+.bsl{display:grid;max-height:min(360px,42vh);overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 10px 26px rgba(20,30,80,.12)}
 .bsi{display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;width:100%;color:var(--fg);cursor:pointer}
 .bsi:last-child{border-bottom:0}.bsi.on,.bsi:hover{background:var(--mb,#eef2ff)}
 .bsi img,.bsc{flex:0 0 34px;width:34px;height:50px;object-fit:cover;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:grid;place-items:center;background:var(--line);font-size:16px}
@@ -2202,7 +2202,7 @@ function bsDraw(q,list,loading){const el=$("#res");if(!el)return;R=list;bsI=list
   el.innerHTML=list.length||loading?`<div class="bsl">${list.map((b,i)=>`<button type="button" role="option" class="bsi${i===bsI?" on":""}" onmousedown="event.preventDefault()" onclick="pick(${i})">${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy">`:'<span class="bsc">📖</span>'}<span><b>${bsHl(b.title,q)}</b><small>${bsHl([b.author,b.publisher].filter(Boolean).join(" · "),q)}</small></span>${b.src?`<em>${esc(b.src)}</em>`:""}</button>`).join("")}${loading?'<div class="bsm"><i class="bsp"></i>서점에서 더 찾는 중…</div>':""}</div>`
     :'<div class="bsm">🔎 찾는 책이 없어요 · 제목·저자·출판사를 직접 입력해도 괜찮아요</div>'}
 function bsType(now){const q=(($("#fb")||{}).value||"").trim();bsQ=q;clearTimeout(bsT);if(B.pk&&!now){B.pk=0;B.cover="";B.isbn="";["fa","fp"].forEach(i=>{const e=$("#"+i);if(e)e.value=""})}
-  if(!q){bsHome();uiw();return}
+  if(!q){if(now){bsDraw("",bsCat(),false);uiw();const r=$("#res");if(r)r.scrollIntoView({block:"center",behavior:"smooth"});return}bsHome();uiw();return}
   const n=nz(q),loc=bsCat().filter(b=>nz(b.title+" "+b.author).includes(n)).slice(0,5);
   if(q.length<2&&!now){bsDraw(q,loc,false);return}
   bsDraw(q,loc,true);
