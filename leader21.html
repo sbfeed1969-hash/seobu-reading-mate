@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5b45">
 <title>리더십 불변의 법칙 진단표 · 서부 리딩 메이트</title>
 <link rel="icon" href="favicon.ico">
 <style>
@@ -59,7 +60,41 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 8px;color:var(--main);font-weight:700;text-decoration:none}.src{margin-top:40px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:380px){.row{grid-template-columns:7em 1fr 5em;gap:6px}.opts label{font-size:.74rem}}
-@media print{.back{display:none}:root{--bg:#fff;--card:#fff;--ink:#000;--sub:#444;--line:#bbb;--hi:#1f7a55;--mid:#a36a00;--lo:#b3402e}body{font-size:11pt}main{max-width:none;padding:0}.acts,.noprint{display:none!important}.row{min-height:0;padding:3px 0}.track,.track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{margin:14px 0 6px;break-after:avoid}.row{break-inside:avoid}}
+@media print{.stk,.nav{position:static!important}.back{display:none}:root{--bg:#fff;--card:#fff;--ink:#000;--sub:#444;--line:#bbb;--hi:#1f7a55;--mid:#a36a00;--lo:#b3402e}body{font-size:11pt}main{max-width:none;padding:0}.acts,.noprint{display:none!important}.row{min-height:0;padding:3px 0}.track,.track i{-webkit-print-color-adjust:exact;print-color-adjust:exact}h3{margin:14px 0 6px;break-after:avoid}.row{break-inside:avoid}}
+
+/* 모바일 UI/UX */
+html{scroll-padding:90px 0 110px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.stk{position:sticky;top:0;z-index:6;background:var(--bg);margin:-28px -18px 0;padding:12px 18px 0}
+.stk .bar{margin:8px 0 14px}
+#quiz fieldset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px 12px;margin:14px 0 0;transition:border-color .2s,box-shadow .2s}
+#quiz fieldset.ok{border-color:var(--hi)}
+#quiz legend{float:left;width:100%;padding:0;margin:0 0 10px;font-weight:600;line-height:1.5}
+#quiz legend+.opts{clear:both}
+.opts label{transition:background .12s,transform .08s}
+.opts label:active{transform:scale(.97)}
+.opts label:has(input:checked){box-shadow:0 2px 8px rgba(31,91,69,.3);font-weight:700}
+button:active:not(:disabled){transform:scale(.98)}
+@media (max-width:560px){
+  body{font-size:16px}
+  main{padding:24px 16px calc(96px + env(safe-area-inset-bottom))}
+  .stk{margin:-24px -16px 0;padding:10px 16px 0}
+  h1{font-size:1.45rem}h2{font-size:1.25rem}
+  .opts{grid-template-columns:1fr 1fr;gap:8px}
+  .opts label{flex-direction:row;justify-content:flex-start;gap:10px;min-height:56px;padding:8px 12px;text-align:left;font-size:.92rem}
+  .opts b{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;height:28px;border-radius:50%;background:var(--soft);font-size:1rem}
+  .opts label:has(input:checked) b{background:var(--on);color:var(--main)}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:7;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .nav button{min-height:52px;font-size:1rem}
+  .sum{margin:18px 0 8px}
+  details{margin-top:14px}
+  .scale{grid-template-columns:1fr;gap:4px}
+  .row{grid-template-columns:7.2em 1fr 5.2em;min-height:52px}
+  .tiers{gap:8px}.tiers div{padding:10px 8px;text-align:center}
+  .acts{display:grid;grid-template-columns:1fr 1fr}.acts .go{grid-column:1/-1}
+  .jump{grid-template-columns:repeat(6,1fr)}
+  #start{min-height:54px}
+}
+@media (min-width:561px){.stk{position:static;margin:0;padding:0}}
 </style>
 </head>
 <body>
@@ -76,8 +111,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 </section>
 
 <section id="quiz" hidden>
-  <div class="top small sub"><span id="pos"></span><span id="cnt"></span></div>
-  <div class="bar"><i id="prog"></i></div>
+  <div class="stk"><div class="top small sub"><span id="pos"></span><span id="cnt"></span></div>
+  <div class="bar"><i id="prog"></i></div></div>
   <h2 id="lawT" tabindex="-1"></h2>
   <p class="small sub" id="lawE" lang="en"></p>
   <p id="lawS"></p>
@@ -154,7 +189,7 @@ function quiz(i){
   $("qs").innerHTML=l[3].map((q,j)=>`<fieldset><legend>${j+1}) ${q}</legend><div class="opts">${O.map((o,v)=>`<label><input type="radio" name="q${j}" value="${v}" ${S.a[i][j]===v?"checked":""}><b>${v}</b>${o}</label>`).join("")}</div></fieldset>`).join("");
   $("warn").textContent="";$("prev").textContent=i?"이전":"처음";
   $("next").textContent=edit||i===20?"결과 보기":"다음";
-  status();show("quiz");$("lawT").focus({preventScroll:true});
+  status();mark();show("quiz");$("lawT").focus({preventScroll:true});
 }
 function next(){
   if(!full(S.cur)){$("warn").textContent=S.a[S.cur].filter(x=>x===null).length+"개 문항이 남았습니다.";return}
@@ -192,7 +227,11 @@ for(let n=1;n<=10;n++)$("self").add(new Option(n+"점"+(n===1?" (낮음)":n===10
 $("name").oninput=e=>{S.name=e.target.value.trim();save()};
 $("self").onchange=e=>{S.self=e.target.value;save()};
 $("start").onclick=()=>answered()===63?result():quiz(S.cur);
-$("qs").onchange=e=>{S.a[S.cur][+e.target.name[1]]=+e.target.value;save();$("warn").textContent="";status()};
+const mark=()=>document.querySelectorAll("#qs fieldset").forEach((f,j)=>f.classList.toggle("ok",S.a[S.cur][j]!==null));
+$("qs").onchange=e=>{const j=+e.target.name[1];S.a[S.cur][j]=+e.target.value;save();$("warn").textContent="";status();mark();
+  if(matchMedia("(max-width:560px)").matches){const nx=S.a[S.cur].findIndex(x=>x===null),f=document.querySelectorAll("#qs fieldset")[nx>=0?nx:j];
+    if(nx>=0&&f)setTimeout(()=>{const y=f.getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},180);
+    else setTimeout(()=>$("next").scrollIntoView({block:"nearest"}),100)}};
 $("prev").onclick=()=>{edit=false;S.cur?quiz(S.cur-1):intro()};
 $("next").onclick=next;
 $("jump").onclick=e=>{const b=e.target.closest("button");if(b)quiz(+b.dataset.k)};
