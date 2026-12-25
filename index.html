@@ -1157,6 +1157,13 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
 .anh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.anh em{font-style:normal;background:#ef4444;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
 .anr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:11px 12px;margin:0 0 6px;border-radius:12px;border:1px solid #fde4c8;background:#fff;min-height:46px;cursor:pointer;font-size:14px}.anr:hover{border-color:#fb923c}.anr small{color:#9a6b3a;white-space:nowrap}.anr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anb{margin-top:6px}
+.wmine{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.wmine summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 16px;cursor:pointer;list-style:none;font-weight:700}.wmine summary::-webkit-details-marker{display:none}
+.wmine summary b{color:#7c3aed}.wmine summary i{font-style:normal;transition:transform .2s;color:var(--sub)}.wmine[open] summary i{transform:rotate(180deg)}
+.wml{border-top:1px solid var(--line);max-height:320px;overflow:auto}
+.wmr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.wmr:last-child{border-bottom:0}
+.wmt{min-width:0;display:flex;flex-direction:column;gap:2px}.wmt b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wmt small{color:var(--sub);font-size:12px}
+.wma{display:flex;gap:6px;flex:0 0 auto}.wma button{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer}.wma .d{color:#dc2626}
 /* UI/UX 다듬기: 작은 글자 키우기 · 터치 영역 넓히기 · 아이폰 입력칸 확대 방지 */
 .nw,.ow,.ybrick,.cnlp em,.ft-per b,.bsi em,.rfr>span small,.ft-info dt,.igk small,.iglb small{font-size:11.5px}
 .mt .ico.mxo b,.mxg,.mt .sup .k,.mt .sup .demo b{font-size:11.5px}
@@ -2071,6 +2078,13 @@ function fmtDo(k){const t=FT&&document.body.contains(FT)?FT:$("#f_summary");if(!
     v=v.slice(0,ls)+O+v.slice(le);ns=ls;ne=ls+O.length}
   t.value=v;t.focus();t.setSelectionRange(ns,ne);t.dispatchEvent(new Event("input",{bubbles:true}))}
 async function mailAdm(book){try{const t=await tok();if(!t)return;fetch("/api/notify",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({book})}).catch(()=>{})}catch(e){}}
+function wMine(){const L=(D.reviews||[]).filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt);if(!L.length)return "";
+  const ys=new Set(L.map(r=>new Date(r.createdAt).getFullYear()));
+  return `<details class="wmine"><summary><span>📚 내가 쓴 독후감 <b>${L.length}편</b></span><i aria-hidden="true">▾</i></summary><div class="wml">${L.map(r=>`<div class="wmr"><div class="wmt"><b>${esc(r.book)}</b><small>${new Date(r.createdAt).toLocaleDateString("ko-KR")}${r.editedAt?" · 수정됨":""}</small></div><span class="wma"><button type="button" onclick="wmGo('v','${r.id}')">보기</button><button type="button" onclick="wmGo('e','${r.id}')">수정</button><button type="button" class="d" onclick="wmGo('d','${r.id}')">삭제</button></span></div>`).join("")}</div></details>`}
+function wmGo(k,id){const r=(D.reviews||[]).find(x=>x.id===id);if(!r)return;
+  if(k==="d"){if(confirm("이 독후감을 삭제할까요?"))act("/api/delete",{id}).then(()=>{if(view==="write"){const d=$(".wmine");const o=d&&d.open;const h=wMine();if(d)d.outerHTML=h||"";const n=$(".wmine");if(n&&o)n.open=true}});return}
+  try{if(view==="write"&&!editId)saveDraft()}catch(e){}
+  if(k==="e")edit(id);else seeU(NAME,new Date(r.createdAt).getFullYear())}
 function edit(id){const r=D.reviews.find(x=>x.id===id);if(!r||r.uid!==NAME)return;const F=Object.assign({},r.form||{summary:r.review||""});
   if(!r.form)(r.cards||[]).forEach(c=>{const L=c.split("\n"),h=L.shift();if(/^회사/.test(h))F.company=L.join("\n");if(/^개인/.test(h))F.personal=L.join("\n")});
   editId=id;window.EDG=1;go("write");
@@ -2302,6 +2316,7 @@ function wordDone(id,b){const r=D.reviews.find(x=>x.id===id);if(r)dlDocx(r,b)}
 function form(){const dept=window.MYDEPT||lsg("rcdept");
   return `<div class="wf">
   <div><div class="gt" style="font-size:28px;font-weight:900">독후감 쓰기</div><span class="hint">서부사료 독후감 양식 · 소속·이름·정리일은 자동으로 들어가요</span></div>
+  ${wMine()}
   <div class="fdl"><span>📥 빈 양식 받기</span><a class="fdb" href="forms/reading-form.hwp" download="서부사료_독후감양식.hwp">한글 (hwp)</a><button type="button" class="fdb" onclick="fmBlank(this)">워드 (docx)</button></div>
   <div class="fdl wtl"><button type="button" class="fdb" onclick="saveNow()">💾 중간 저장</button><span class="hint" id="wsv">쓰는 내용은 자동으로 저장돼요</span><button type="button" class="fdb wdw" onclick="wordNow(this)">📝 지금까지 쓴 글 워드로 저장</button></div>
   <section class="wc rf">${fmHead([
