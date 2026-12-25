@@ -1174,6 +1174,7 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   #fd{font-size:15px!important}
 }
 @media (pointer:coarse){
+  .sbp2{position:relative} /* 기준 위치가 없으면 ::after가 화면 전체를 덮어 다른 버튼이 안 눌림 */
   .sbp::after,.sbp2::after{content:"";position:absolute;inset:-10px -1px}
   .rqm,.imore,.bmore{min-height:44px}
   .chip,.seg button{min-height:40px}
