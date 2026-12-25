@@ -837,7 +837,7 @@ html{-webkit-tap-highlight-color:transparent}
 :where(a,button,summary,[role=button],[tabindex]):focus:not(:focus-visible){outline:none}
 .lgf input:focus-visible,.lgf select:focus-visible{outline:2px solid #4c7dff;outline-offset:1px}
 /* 표지 위 작은 버튼(♡·✍️)은 보이는 크기는 그대로, 손가락이 닿는 영역만 넓게 */
-.sbp::after,.wsh-s::after{content:"";position:absolute;inset:-9px}
+.sbp::after,.wsh-s::after{content:"";position:absolute;inset:-9px -1px}
 /* 휴대폰 키보드가 올라오면 아래 탭바·맨위로 버튼을 숨겨 입력칸을 가리지 않게 */
 body.kb .tabbar{display:none!important}body.kb{--tb:0px}body.kb #top{display:none}
 /* 화면 전환은 짧고 가볍게 */
@@ -1141,8 +1141,8 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
 .rfx .rfh2{display:block;font-size:1.12em;font-weight:800;color:#1d4ed8;margin:6px 0 2px}.rfx .rfq{display:block;border-left:4px solid #a78bfa;background:#f5f3ff;padding:6px 12px;margin:4px 0;border-radius:0 8px 8px 0;color:#4c1d95}.rfx .rfhr{border:0;border-top:2px dashed #cbd5e1;margin:10px 0}
 .wsp{width:1px;height:22px;background:var(--line);margin:0 2px;flex:0 0 auto}.wfmt mark{background:#fff176;color:#111;padding:0 2px}
 /* 표지: 확대하지 않고 원래 크기로 또렷하게, 배경은 단색 */
-.c.cover .cvi{flex:1 1 0;min-height:0;width:auto;max-width:62%;align-self:center;object-fit:contain;margin:6px 0 14px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.c.cover:has(.cvi){padding-top:34px}
+.c.cover .cvi{flex:1 1 0;height:0;min-height:0;width:100%;max-width:100%;align-self:stretch;object-fit:contain;margin:6px 0 14px;border-radius:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.c.cover:has(.cvi){padding-top:34px;overflow:hidden}
 .c.cover:has(.cvi) h3{font-size:20px;margin-bottom:0}
 @media (min-width:1024px){.carw .c.cover:has(.cvi) h3{font-size:22px}.carw .c.cover:has(.cvi){padding-left:60px}}
 .wedit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fcd34d;color:#78350f;font-size:14px}
@@ -1167,7 +1167,7 @@ html.splashing,html.splashing body{background:#101f57!important}html.splashing b
   #fd{font-size:15px!important}
 }
 @media (pointer:coarse){
-  .sbp::after,.sbp2::after{content:"";position:absolute;inset:-10px}
+  .sbp::after,.sbp2::after{content:"";position:absolute;inset:-10px -1px}
   .rqm,.imore,.bmore{min-height:44px}
   .chip,.seg button{min-height:40px}
 }
