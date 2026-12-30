@@ -1262,6 +1262,7 @@ async function tok(){if(!SESS)return null;if(nowS()<SESS.exp-60)return SESS.at;
 const jwtNick=t=>{try{const p=JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));const m=p.user_metadata||{};return m.name||m.full_name||m.nickname||m.preferred_username||m.user_name||""}catch(e){return""}};
 window.RC_AUTH={legacy:false, // 전환 기간: 접속 코드 로그인도 허용(닫으려면 false + DB rc_config legacy_code_login=off)
   kakao(){location.href="/api/kakao"}, // 사이트 서버가 카카오 로그인(닉네임만) 후 Supabase 세션을 돌려줌
+  async notify(book){const t=await tok();if(!t)return false;try{const r=await _fetch("/api/notify",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({book})});return r.ok}catch(e){return false}}, // 새 독후감 이메일 알림(관리자에게)
   async init(){const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
     if(h.get("access_token")){saveS({at:h.get("access_token"),rt:h.get("refresh_token"),exp:+h.get("expires_at")||nowS()+(+h.get("expires_in")||3600)});history.replaceState(null,"",location.pathname)}
     else if(h.get("error")||q.get("error")){const m=h.get("error_description")||q.get("error_description")||"";history.replaceState(null,"",location.pathname);setTimeout(()=>alert("카카오 로그인에 실패했어요. 다시 시도해 주세요.\n"+m),300)}
@@ -2135,7 +2136,7 @@ function fmtDo(k){const t=FT&&document.body.contains(FT)?FT:$("#f_summary");if(!
     let n=0;const O=L.map(l=>{if(has)return l.replace(re,"");if(!l.trim())return l;l=l.replace(/^(\d+\.|[★•✔❓❤]|💡|👉|##|>)\s?/,"");n++;return(k==="num"?n+". ":P[k])+l}).join("\n");
     v=v.slice(0,ls)+O+v.slice(le);ns=ls;ne=ls+O.length}
   t.value=v;t.focus();t.setSelectionRange(ns,ne);t.dispatchEvent(new Event("input",{bubbles:true}))}
-async function mailAdm(book){try{const t=await tok();if(!t)return;fetch("/api/notify",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({book})}).catch(()=>{})}catch(e){}}
+async function mailAdm(book){try{if(window.RC_AUTH&&RC_AUTH.notify)await RC_AUTH.notify(book)}catch(e){}}
 function wMine(){const L=(D.reviews||[]).filter(r=>r.uid===NAME).sort((a,b)=>b.createdAt-a.createdAt);if(!L.length)return "";
   const ys=new Set(L.map(r=>new Date(r.createdAt).getFullYear()));
   return `<details class="wmine"><summary><span>📚 내가 쓴 독후감 <b>${L.length}편</b></span><i aria-hidden="true">▾</i></summary><div class="wml">${L.map(r=>`<div class="wmr"><div class="wmt"><b>${esc(r.book)}</b><small>${new Date(r.createdAt).toLocaleDateString("ko-KR")}${r.editedAt?" · 수정됨":""}</small></div><span class="wma"><button type="button" onclick="wmGo('v','${r.id}')">보기</button><button type="button" onclick="wmGo('e','${r.id}')">수정</button><button type="button" class="d" onclick="wmGo('d','${r.id}')">삭제</button></span></div>`).join("")}</div></details>`}
