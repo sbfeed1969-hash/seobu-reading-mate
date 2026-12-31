@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   const send = (code, o) => { res.statusCode = code; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
   const key = process.env.RESEND_API_KEY, to = String(process.env.NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
   console.log("notify: called", { hasKey: !!key, recipients: to.length });
-  if (!key || !to.length) return send(200, { ok: false, reason: "not_configured" });
+  if (!key || !to.length) return send(200, { ok: false, reason: "not_configured", hasKey: !!key, hasTo: to.length > 0, hasHook: !!process.env.NOTIFY_HOOK_SECRET });
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
