@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") { res.statusCode = 405; return res.end(JSON.stringify({ error: "POST only" })); }
   const send = (code, o) => { res.statusCode = code; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
   const key = process.env.RESEND_API_KEY, to = String(process.env.NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
+  console.log("notify: called", { hasKey: !!key, recipients: to.length });
   if (!key || !to.length) return send(200, { ok: false, reason: "not_configured" });
   const auth = String(req.headers.authorization || "");
   if (!/^Bearer\s+\S+/.test(auth)) return send(401, { error: "login required" });
@@ -25,6 +26,7 @@ module.exports = async (req, res) => {
     const r = await fetch(SB_URL + "/rest/v1/rpc/rc_me", { method: "POST", headers: { apikey: SB_PUB, Authorization: auth, "Content-Type": "application/json" }, body: "{}" });
     me = r.ok ? await r.json() : null;
   } catch (e) { me = null; }
+  console.log("notify: member check", { ok: !!(me && me.name), blocked: !!(me && me.blocked) });
   if (!me || !me.name || me.blocked) return send(401, { error: "not a member" });
   const now = Date.now();
   if (now - (last.get(me.name) || 0) < 15000) return send(200, { ok: false, reason: "throttled" });
@@ -42,6 +44,8 @@ module.exports = async (req, res) => {
       method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({ from: process.env.NOTIFY_FROM || "서부 리딩 메이트 <onboarding@resend.dev>", to, subject: `📚 ${name} 님이 독후감을 올렸어요`, html }),
     });
+    const rt = await r.text().catch(() => "");
+    console.log("notify: resend", r.status, rt.slice(0, 300));
     return send(200, { ok: r.ok });
-  } catch (e) { return send(200, { ok: false }); }
+  } catch (e) { console.log("notify: send failed", String(e && e.message)); return send(200, { ok: false }); }
 };
